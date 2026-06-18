@@ -106,6 +106,7 @@ func main() {
 	menu.AddSeparator()
 	menu.Add("Выход").OnClick(func(_ *application.Context) { app.Quit() })
 	tray.SetMenu(menu)
+	tray.OnClick(func() { showWindow() })
 
 	watchCtx, stopWatch := context.WithCancel(context.Background())
 	go func() { _ = daemon.ensure() }()
