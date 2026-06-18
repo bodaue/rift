@@ -1,63 +1,64 @@
 <div align="center">
   <img src="cmd/gui/build/appicon.svg" width="96" alt="Rift" />
   <h1>Rift</h1>
-  <p>Десктопный VPN/прокси-клиент: системный <b>TUN</b> поверх ядра <b>sing-box</b>. Свой Karing на Go.</p>
+  <p>A desktop proxy client for Linux, built on the <a href="https://github.com/SagerNet/sing-box">sing-box</a> core.</p>
+  <img src="https://img.shields.io/badge/license-MIT-d6a86a" alt="MIT" />
+  <img src="https://img.shields.io/badge/Go-1.26+-00ADD8" alt="Go" />
 </div>
 
-## Возможности
-- **VLESS / Reality / TLS / Vision / WebSocket** — через встроенный sing-box.
-- **Системный TUN** (gVisor / system / mixed-стек, `auto_route`) — трафик всей системы, не только браузера.
-- **Split-tunnel «РФ напрямую»** — `geoip-ru` + `geosite-category-ru` мимо прокси.
-- **DNS как в Karing** — DoH через прокси + прямой резолвер + **FakeIP**.
-- **Живая скорость** ↓/↑ и экран **активных соединений** (хост, назначение, скорость, proxy/direct) через clash-API.
-- **Автозапуск** при входе в систему + авто-подключение.
-- **Трей**, сворачивание в трей, запуск из меню приложений.
-- **Пароль один раз** — демон делается setuid-root при установке (как `karingService` у Karing), дальше без запросов polkit.
+## Features
 
-## Стек
-- **Go** — весь код: ядро, демон, бэкенд GUI.
-- **[sing-box](https://github.com/SagerNet/sing-box)** как библиотека — прокси-ядро и TUN.
-- **[Wails v3](https://github.com/wailsapp/wails)** (Go + WebView) + **Svelte 5 / Vite** — GUI. CSS рукописный (без Tailwind).
-- **[ConnectRPC](https://connectrpc.com/)** поверх Unix-сокета — связь GUI ↔ демон, со стримами статуса/скорости/логов/соединений.
+- **Protocols** — VLESS, Reality, TLS, Vision and WebSocket via sing-box.
+- **System-wide TUN** — routes all traffic through the tunnel (gVisor stack, auto-route), not just the browser.
+- **Split routing** — send selected regions directly, bypassing the proxy.
+- **DNS** — DNS-over-HTTPS through the proxy with FakeIP, plus a direct resolver.
+- **Live stats** — real-time throughput and a per-connection inspector (host, destination, route).
+- **Profiles** — import nodes from `vless://` links; profiles and settings are persisted.
+- **Launch on login** with optional auto-connect.
 
-## Архитектура
+## Requirements
+
+- A Linux desktop with **GTK 4** and **WebKitGTK 6.0** runtime libraries.
+- To build from source: **Go 1.26+**, **Node 20+**, [Task](https://taskfile.dev), `buf` and `wails3`, plus the GTK 4 / WebKitGTK 6.0 development headers (`libgtk-4-dev`, `libwebkitgtk-6.0-dev`).
+
+## Installation
+
+Build from source:
+
+```sh
+git clone https://github.com/bodaue/rift.git
+cd rift
+task build      # builds the daemon and the GUI into ./bin
+task install    # installs the binaries, app launcher and icon
 ```
-cmd/gui (под юзером) ──ConnectRPC / unix-socket──► cmd/riftd (setuid root): sing-box + TUN
+
+Then launch **Rift** from the application menu.
+
+## Development
+
+```sh
+task proto      # regenerate Go code from .proto
+task bindings   # regenerate the Wails TypeScript bindings
+task daemon     # build the daemon
+task gui        # build the GUI
+task icon       # render icons from appicon.svg
 ```
-TUN нельзя поднять без прав, поэтому логика разнесена на два процесса:
 
-| Путь | Назначение |
-|------|-----------|
-| `cmd/riftd`       | привилегированный демон: TUN + ядро sing-box + RPC-сервер |
-| `cmd/gui`         | Wails-приложение (UI); само поднимает демон как дочерний процесс |
-| `internal/core`   | жизненный цикл sing-box (сборка JSON-конфига, старт/стоп) |
-| `internal/config` | парсинг share-ссылок (`vless://…`) → профиль |
-| `internal/store`  | персистентность профилей и настроек (`~/.config/rift/state.json`) |
-| `internal/ipc`    | код ConnectRPC, сгенерированный из `proto/` |
-| `proto/`          | контракт IPC (`.proto`) |
-| `scripts/`        | установка (setuid + ярлык), рендер иконки, dev-запуск |
-| `design/`         | HTML-эскизы тем и логотипа |
+Project layout:
 
-## Требования
-- Linux (разрабатывается под KDE/Plasma).
-- **Go 1.26+**, **Node 20+** (для фронта), [Task](https://taskfile.dev), `buf` + `wails3` в `PATH` (для регенерации).
-- Системные пакеты GTK4: `libgtk-4-dev`, `libwebkitgtk-6.0-dev` (НЕ gtk3/webkit2gtk).
+| Path | Description |
+|------|-------------|
+| `cmd/riftd`       | privileged daemon: TUN + sing-box core + RPC server |
+| `cmd/gui`         | Wails desktop client; manages the daemon as a child process |
+| `internal/core`   | sing-box lifecycle and configuration |
+| `internal/config` | share-link parsing |
+| `internal/store`  | profile and settings persistence |
+| `internal/ipc`    | ConnectRPC code generated from `proto/` |
 
-## Сборка и запуск
-```
-task build      # собрать демон riftd + GUI в ./bin
-task install    # setuid-root для riftd (один раз, спросит пароль) + ярлык в меню + иконка
-task run        # запустить Rift
-```
-После `task install` запускай Rift из меню приложений или `./bin/rift-gui`.
+## Built with
 
-Прочие задачи: `task proto` (код из `.proto`), `task bindings` (TS-биндинги Wails), `task icon` (PNG-иконки из `appicon.svg`), `task frontend`, `task daemon`, `task gui`, `task tidy`.
+[Go](https://go.dev) · [sing-box](https://github.com/SagerNet/sing-box) · [Wails v3](https://github.com/wailsapp/wails) · [Svelte 5](https://svelte.dev) · [ConnectRPC](https://connectrpc.com)
 
-> **Сборочные теги.** Демон требует `with_gvisor,with_utls,with_clash_api,badlinkname,tfogo_checklinkname0` и `-ldflags=-checklinkname=0` (sing-box `badtls` лезет в `crypto/tls` через `//go:linkname`, Go 1.23+ блокирует это без флага). Всё зашито в `Taskfile.yml`.
+## License
 
-## Заметки по реализации
-- **setuid вместо setcap.** NetworkManager/polkit при `auto_route` проверяет UID процесса, а не capabilities — с `setcap` (процесс под юзером) на каждый connect выскакивают запросы пароля. Реальный root (setuid) их убирает. Файлы конфигурации при этом остаются за пользователем (chown).
-- **Иконка окна на GTK4.** Задать иконку окна из кода нельзя (Wails `setIcon` — no-op на GTK4); KWin берёт её из `.desktop`, имя которого совпадает с app_id (`org.wails.rift`). Установщик кладёт ярлык `org.wails.rift.desktop` и иконку в тему `hicolor`.
-
-## Лицензия
-[MIT](LICENSE) © 2026 Тимур Керимов
+[MIT](LICENSE)
