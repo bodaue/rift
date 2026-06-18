@@ -315,7 +315,7 @@
           <div class="empty">Нет активных соединений</div>
         {:else}
           <ul class="conn-list">
-            {#each connections as c (c.host + c.dest + c.network)}
+            {#each connections as c}
               <li class="conn-row">
                 <div class="conn-main">
                   <div class="conn-host">{c.host || c.dest}</div>
