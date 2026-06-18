@@ -12,9 +12,6 @@ import (
 	"time"
 )
 
-// daemonManager запускает демон riftd как дочерний процесс под текущим юзером.
-// Права на системный TUN бинарю riftd выдаются один раз через setcap (см. `task install`),
-// поэтому root и запрос пароля при запуске не нужны.
 type daemonManager struct {
 	riftdPath string
 	socket    string
@@ -29,7 +26,6 @@ func newDaemonManager(socket string) *daemonManager {
 	return &daemonManager{riftdPath: riftdPath(), socket: socket}
 }
 
-// riftdPath ищет бинарь riftd рядом с GUI (или в PATH).
 func riftdPath() string {
 	if exe, err := os.Executable(); err == nil {
 		cand := filepath.Join(filepath.Dir(exe), "riftd")
@@ -43,13 +39,9 @@ func riftdPath() string {
 	return "riftd"
 }
 
-// ensure гарантирует, что демон запущен (idempotent).
 func (m *daemonManager) ensure() error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	// Демон уже отвечает на сокете (наш дочерний или осиротевший с прошлого запуска) —
-	// переиспользуем его, не плодим второй: иначе riftd через os.Remove перехватит
-	// сокет, и два процесса будут драться за один TUN.
 	if m.dialable() {
 		m.started = true
 		return nil
@@ -96,11 +88,6 @@ func (m *daemonManager) dialable() bool {
 	return true
 }
 
-// stop гасит демон (SIGTERM → riftd снимает TUN и выходит). Ждём до выхода, но не
-// дольше грейса: riftd завершается быстро (Shutdown ≤1.5с), а дождаться важно —
-// иначе осиротевший процесс может оставить TUN/маршруты поднятыми.
-// NB: если демон был «усыновлён» (ensure нашёл чужой сокет, m.cmd==nil), мы не знаем
-// его PID и погасить не можем — он останется жить (на следующем старте переиспользуется).
 func (m *daemonManager) stop() {
 	m.mu.Lock()
 	defer m.mu.Unlock()

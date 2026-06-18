@@ -13,8 +13,6 @@ import (
 	"github.com/bodaue/rift/internal/ipc/rift/v1/riftv1connect"
 )
 
-// DTO-структуры уходят во фронт (без protobuf-внутренностей).
-
 type ProfileDTO struct {
 	ID       string `json:"id"`
 	Name     string `json:"name"`
@@ -24,7 +22,7 @@ type ProfileDTO struct {
 }
 
 type StatusDTO struct {
-	State           string `json:"state"` // disconnected | connecting | connected | error
+	State           string `json:"state"`
 	ActiveProfileID string `json:"activeProfileId"`
 	Message         string `json:"message"`
 	ExitIP          string `json:"exitIp"`
@@ -71,7 +69,6 @@ type ConnectionsDTO struct {
 	TotalDown   uint64          `json:"totalDown"`
 }
 
-// Bridge — мост между фронтом Wails и демоном riftd (ConnectRPC через unix-сокет).
 type Bridge struct {
 	client riftv1connect.RiftServiceClient
 	daemon *daemonManager
@@ -90,17 +87,14 @@ func newDaemonClient(socket string) riftv1connect.RiftServiceClient {
 	return riftv1connect.NewRiftServiceClient(httpClient, "http://unix")
 }
 
-// Таймауты для unary-RPC: без дедлайна зависший демон навсегда блокирует UI-спиннер.
 const (
 	rpcTimeout     = 15 * time.Second
-	connectTimeout = 45 * time.Second // Connect поднимает TUN/ядро — может быть дольше
+	connectTimeout = 45 * time.Second
 )
 
 func callCtx(d time.Duration) (context.Context, context.CancelFunc) {
 	return context.WithTimeout(context.Background(), d)
 }
-
-// --- методы, доступные фронту ---
 
 func (b *Bridge) ListProfiles() ([]ProfileDTO, error) {
 	ctx, cancel := callCtx(rpcTimeout)
@@ -134,8 +128,6 @@ func (b *Bridge) RemoveProfile(id string) error {
 }
 
 func (b *Bridge) Connect(profileID string) (StatusDTO, error) {
-	// Убедимся, что привилегированный демон поднят (idempotent; при первом разе
-	// уже был поднят на старте, тут — страховка, если он умер).
 	if err := b.daemon.ensure(); err != nil {
 		return StatusDTO{}, err
 	}
@@ -196,11 +188,9 @@ func (b *Bridge) UpdateSettings(s SettingsDTO) (SettingsDTO, error) {
 		return SettingsDTO{}, err
 	}
 	out := settingsDTO(resp.Msg)
-	syncAutostart(out.Autostart) // создать/удалить ярлык автозапуска
+	syncAutostart(out.Autostart)
 	return out, nil
 }
-
-// --- стримы из riftd → события Wails ---
 
 func (b *Bridge) watch(ctx context.Context) {
 	go b.watchStatus(ctx)

@@ -68,25 +68,18 @@ const (
 
 // RiftServiceClient is a client for the rift.v1.RiftService service.
 type RiftServiceClient interface {
-	// --- профили (узлы / подписки) ---
 	ListProfiles(context.Context, *connect.Request[v1.ListProfilesRequest]) (*connect.Response[v1.ListProfilesResponse], error)
 	AddProfileFromURI(context.Context, *connect.Request[v1.AddProfileFromURIRequest]) (*connect.Response[v1.Profile], error)
 	RemoveProfile(context.Context, *connect.Request[v1.RemoveProfileRequest]) (*connect.Response[v1.RemoveProfileResponse], error)
-	// --- управление туннелем ---
 	Connect(context.Context, *connect.Request[v1.ConnectRequest]) (*connect.Response[v1.Status], error)
 	Disconnect(context.Context, *connect.Request[v1.DisconnectRequest]) (*connect.Response[v1.Status], error)
 	GetStatus(context.Context, *connect.Request[v1.GetStatusRequest]) (*connect.Response[v1.Status], error)
-	// --- настройки ---
 	GetSettings(context.Context, *connect.Request[v1.GetSettingsRequest]) (*connect.Response[v1.Settings], error)
 	UpdateSettings(context.Context, *connect.Request[v1.UpdateSettingsRequest]) (*connect.Response[v1.Settings], error)
-	// Shutdown просит демон корректно завершиться (нужно GUI, чтобы остановить
-	// привилегированный демон, запущенный через pkexec).
 	Shutdown(context.Context, *connect.Request[v1.ShutdownRequest]) (*connect.Response[v1.ShutdownResponse], error)
-	// --- стримы для UI ---
 	WatchStatus(context.Context, *connect.Request[v1.WatchStatusRequest]) (*connect.ServerStreamForClient[v1.Status], error)
 	WatchStats(context.Context, *connect.Request[v1.WatchStatsRequest]) (*connect.ServerStreamForClient[v1.Stats], error)
 	WatchLogs(context.Context, *connect.Request[v1.WatchLogsRequest]) (*connect.ServerStreamForClient[v1.LogLine], error)
-	// Список активных соединений (куда идёт трафик, через прокси или напрямую).
 	WatchConnections(context.Context, *connect.Request[v1.WatchConnectionsRequest]) (*connect.ServerStreamForClient[v1.ConnectionList], error)
 }
 
@@ -266,25 +259,18 @@ func (c *riftServiceClient) WatchConnections(ctx context.Context, req *connect.R
 
 // RiftServiceHandler is an implementation of the rift.v1.RiftService service.
 type RiftServiceHandler interface {
-	// --- профили (узлы / подписки) ---
 	ListProfiles(context.Context, *connect.Request[v1.ListProfilesRequest]) (*connect.Response[v1.ListProfilesResponse], error)
 	AddProfileFromURI(context.Context, *connect.Request[v1.AddProfileFromURIRequest]) (*connect.Response[v1.Profile], error)
 	RemoveProfile(context.Context, *connect.Request[v1.RemoveProfileRequest]) (*connect.Response[v1.RemoveProfileResponse], error)
-	// --- управление туннелем ---
 	Connect(context.Context, *connect.Request[v1.ConnectRequest]) (*connect.Response[v1.Status], error)
 	Disconnect(context.Context, *connect.Request[v1.DisconnectRequest]) (*connect.Response[v1.Status], error)
 	GetStatus(context.Context, *connect.Request[v1.GetStatusRequest]) (*connect.Response[v1.Status], error)
-	// --- настройки ---
 	GetSettings(context.Context, *connect.Request[v1.GetSettingsRequest]) (*connect.Response[v1.Settings], error)
 	UpdateSettings(context.Context, *connect.Request[v1.UpdateSettingsRequest]) (*connect.Response[v1.Settings], error)
-	// Shutdown просит демон корректно завершиться (нужно GUI, чтобы остановить
-	// привилегированный демон, запущенный через pkexec).
 	Shutdown(context.Context, *connect.Request[v1.ShutdownRequest]) (*connect.Response[v1.ShutdownResponse], error)
-	// --- стримы для UI ---
 	WatchStatus(context.Context, *connect.Request[v1.WatchStatusRequest], *connect.ServerStream[v1.Status]) error
 	WatchStats(context.Context, *connect.Request[v1.WatchStatsRequest], *connect.ServerStream[v1.Stats]) error
 	WatchLogs(context.Context, *connect.Request[v1.WatchLogsRequest], *connect.ServerStream[v1.LogLine]) error
-	// Список активных соединений (куда идёт трафик, через прокси или напрямую).
 	WatchConnections(context.Context, *connect.Request[v1.WatchConnectionsRequest], *connect.ServerStream[v1.ConnectionList]) error
 }
 

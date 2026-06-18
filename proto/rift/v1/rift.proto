@@ -4,33 +4,25 @@ package rift.v1;
 
 option go_package = "github.com/bodaue/rift/internal/ipc/rift/v1;riftv1";
 
-// RiftService — контракт между GUI (Wails) и привилегированным демоном riftd.
-// Транспорт: ConnectRPC поверх Unix-сокета.
+// RiftService is the contract between the GUI and the privileged daemon,
+// served over ConnectRPC on a Unix socket.
 service RiftService {
-  // --- профили (узлы / подписки) ---
   rpc ListProfiles(ListProfilesRequest) returns (ListProfilesResponse);
   rpc AddProfileFromURI(AddProfileFromURIRequest) returns (Profile);
   rpc RemoveProfile(RemoveProfileRequest) returns (RemoveProfileResponse);
 
-  // --- управление туннелем ---
   rpc Connect(ConnectRequest) returns (Status);
   rpc Disconnect(DisconnectRequest) returns (Status);
   rpc GetStatus(GetStatusRequest) returns (Status);
 
-  // --- настройки ---
   rpc GetSettings(GetSettingsRequest) returns (Settings);
   rpc UpdateSettings(UpdateSettingsRequest) returns (Settings);
 
-  // Shutdown просит демон корректно завершиться (нужно GUI, чтобы остановить
-  // привилегированный демон, запущенный через pkexec).
   rpc Shutdown(ShutdownRequest) returns (ShutdownResponse);
 
-  // --- стримы для UI ---
   rpc WatchStatus(WatchStatusRequest) returns (stream Status);
   rpc WatchStats(WatchStatsRequest) returns (stream Stats);
   rpc WatchLogs(WatchLogsRequest) returns (stream LogLine);
-
-  // Список активных соединений (куда идёт трафик, через прокси или напрямую).
   rpc WatchConnections(WatchConnectionsRequest) returns (stream ConnectionList);
 }
 
@@ -42,14 +34,13 @@ enum ConnState {
   CONN_STATE_ERROR = 4;
 }
 
-// Profile — один прокси-узел, распарсенный из share-ссылки.
 message Profile {
   string id = 1;
   string name = 2;
-  string protocol = 3; // vless, vmess, trojan, shadowsocks, ...
+  string protocol = 3;
   string server = 4;
   uint32 port = 5;
-  string raw_uri = 6; // исходная ссылка
+  string raw_uri = 6;
 }
 
 message ListProfilesRequest {}
@@ -59,7 +50,7 @@ message ListProfilesResponse {
 }
 
 message AddProfileFromURIRequest {
-  string uri = 1; // vless://..., vmess://... либо ссылка на подписку
+  string uri = 1;
 }
 
 message RemoveProfileRequest {
@@ -79,8 +70,8 @@ message GetStatusRequest {}
 message Status {
   ConnState state = 1;
   string active_profile_id = 2;
-  string message = 3; // текст статуса или ошибки
-  string exit_ip = 4; // внешний IP после подключения, если известен
+  string message = 3;
+  string exit_ip = 4;
 }
 
 message WatchStatusRequest {}
@@ -90,10 +81,10 @@ message WatchStatsRequest {}
 message WatchLogsRequest {}
 
 message Stats {
-  uint64 uplink_total = 1;   // всего отправлено, байт
-  uint64 downlink_total = 2; // всего получено, байт
-  uint64 uplink_speed = 3;   // байт/с
-  uint64 downlink_speed = 4; // байт/с
+  uint64 uplink_total = 1;
+  uint64 downlink_total = 2;
+  uint64 uplink_speed = 3;
+  uint64 downlink_speed = 4;
 }
 
 message LogLine {
@@ -102,15 +93,14 @@ message LogLine {
   string msg = 3;
 }
 
-// Settings — пользовательские настройки (сохраняются на диске демоном).
 message Settings {
-  string dns_remote = 1;  // DNS для проксируемых запросов (DoH-сервер), напр. 1.1.1.1
-  string dns_direct = 2;  // прямой DNS (для РФ/bootstrap), напр. 1.1.1.1
-  bool fakeip = 3;        // включить FakeIP (как в Karing)
-  bool split_ru = 4;      // РФ напрямую (geosite/geoip ru → direct)
-  string tun_stack = 5;   // gvisor | system | mixed
-  bool tun_enabled = 6;   // системный TUN (иначе локальный SOCKS)
-  bool autostart = 7;     // автозапуск при входе в систему + авто-подключение
+  string dns_remote = 1;
+  string dns_direct = 2;
+  bool fakeip = 3;
+  bool split_ru = 4;
+  string tun_stack = 5; // gvisor | system | mixed
+  bool tun_enabled = 6;
+  bool autostart = 7;
 }
 
 message GetSettingsRequest {}
@@ -123,17 +113,16 @@ message ShutdownRequest {}
 
 message ShutdownResponse {}
 
-// Connection — одно активное соединение (из clash-API sing-box).
 message Connection {
-  string host = 1;       // домен (если есть) или IP назначения
-  string dest = 2;       // IP:порт назначения
-  string network = 3;    // tcp | udp
-  string outbound = 4;   // куда направлено: proxy | direct | block
-  uint64 upload = 5;     // всего отправлено, байт
-  uint64 download = 6;   // всего получено, байт
-  uint64 up_speed = 7;   // скорость отправки, байт/с
-  uint64 down_speed = 8; // скорость загрузки, байт/с
-  string rule = 9;       // сработавшее правило маршрутизации
+  string host = 1;
+  string dest = 2;
+  string network = 3;
+  string outbound = 4; // proxy | direct | block
+  uint64 upload = 5;
+  uint64 download = 6;
+  uint64 up_speed = 7;
+  uint64 down_speed = 8;
+  string rule = 9;
 }
 
 message ConnectionList {

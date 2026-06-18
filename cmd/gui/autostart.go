@@ -5,8 +5,6 @@ import (
 	"path/filepath"
 )
 
-// syncAutostart создаёт или удаляет ~/.config/autostart/rift.desktop, чтобы Rift
-// запускался при входе в систему (само авто-подключение делает фронт при старте).
 func syncAutostart(enabled bool) {
 	home, err := os.UserHomeDir()
 	if err != nil {

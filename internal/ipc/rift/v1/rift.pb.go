@@ -76,15 +76,14 @@ func (ConnState) EnumDescriptor() ([]byte, []int) {
 	return file_rift_v1_rift_proto_rawDescGZIP(), []int{0}
 }
 
-// Profile — один прокси-узел, распарсенный из share-ссылки.
 type Profile struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Protocol      string                 `protobuf:"bytes,3,opt,name=protocol,proto3" json:"protocol,omitempty"` // vless, vmess, trojan, shadowsocks, ...
+	Protocol      string                 `protobuf:"bytes,3,opt,name=protocol,proto3" json:"protocol,omitempty"`
 	Server        string                 `protobuf:"bytes,4,opt,name=server,proto3" json:"server,omitempty"`
 	Port          uint32                 `protobuf:"varint,5,opt,name=port,proto3" json:"port,omitempty"`
-	RawUri        string                 `protobuf:"bytes,6,opt,name=raw_uri,json=rawUri,proto3" json:"raw_uri,omitempty"` // исходная ссылка
+	RawUri        string                 `protobuf:"bytes,6,opt,name=raw_uri,json=rawUri,proto3" json:"raw_uri,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -243,7 +242,7 @@ func (x *ListProfilesResponse) GetProfiles() []*Profile {
 
 type AddProfileFromURIRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Uri           string                 `protobuf:"bytes,1,opt,name=uri,proto3" json:"uri,omitempty"` // vless://..., vmess://... либо ссылка на подписку
+	Uri           string                 `protobuf:"bytes,1,opt,name=uri,proto3" json:"uri,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -485,8 +484,8 @@ type Status struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	State           ConnState              `protobuf:"varint,1,opt,name=state,proto3,enum=rift.v1.ConnState" json:"state,omitempty"`
 	ActiveProfileId string                 `protobuf:"bytes,2,opt,name=active_profile_id,json=activeProfileId,proto3" json:"active_profile_id,omitempty"`
-	Message         string                 `protobuf:"bytes,3,opt,name=message,proto3" json:"message,omitempty"`             // текст статуса или ошибки
-	ExitIp          string                 `protobuf:"bytes,4,opt,name=exit_ip,json=exitIp,proto3" json:"exit_ip,omitempty"` // внешний IP после подключения, если известен
+	Message         string                 `protobuf:"bytes,3,opt,name=message,proto3" json:"message,omitempty"`
+	ExitIp          string                 `protobuf:"bytes,4,opt,name=exit_ip,json=exitIp,proto3" json:"exit_ip,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -659,10 +658,10 @@ func (*WatchLogsRequest) Descriptor() ([]byte, []int) {
 
 type Stats struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	UplinkTotal   uint64                 `protobuf:"varint,1,opt,name=uplink_total,json=uplinkTotal,proto3" json:"uplink_total,omitempty"`       // всего отправлено, байт
-	DownlinkTotal uint64                 `protobuf:"varint,2,opt,name=downlink_total,json=downlinkTotal,proto3" json:"downlink_total,omitempty"` // всего получено, байт
-	UplinkSpeed   uint64                 `protobuf:"varint,3,opt,name=uplink_speed,json=uplinkSpeed,proto3" json:"uplink_speed,omitempty"`       // байт/с
-	DownlinkSpeed uint64                 `protobuf:"varint,4,opt,name=downlink_speed,json=downlinkSpeed,proto3" json:"downlink_speed,omitempty"` // байт/с
+	UplinkTotal   uint64                 `protobuf:"varint,1,opt,name=uplink_total,json=uplinkTotal,proto3" json:"uplink_total,omitempty"`
+	DownlinkTotal uint64                 `protobuf:"varint,2,opt,name=downlink_total,json=downlinkTotal,proto3" json:"downlink_total,omitempty"`
+	UplinkSpeed   uint64                 `protobuf:"varint,3,opt,name=uplink_speed,json=uplinkSpeed,proto3" json:"uplink_speed,omitempty"`
+	DownlinkSpeed uint64                 `protobuf:"varint,4,opt,name=downlink_speed,json=downlinkSpeed,proto3" json:"downlink_speed,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -785,16 +784,15 @@ func (x *LogLine) GetMsg() string {
 	return ""
 }
 
-// Settings — пользовательские настройки (сохраняются на диске демоном).
 type Settings struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	DnsRemote     string                 `protobuf:"bytes,1,opt,name=dns_remote,json=dnsRemote,proto3" json:"dns_remote,omitempty"`     // DNS для проксируемых запросов (DoH-сервер), напр. 1.1.1.1
-	DnsDirect     string                 `protobuf:"bytes,2,opt,name=dns_direct,json=dnsDirect,proto3" json:"dns_direct,omitempty"`     // прямой DNS (для РФ/bootstrap), напр. 1.1.1.1
-	Fakeip        bool                   `protobuf:"varint,3,opt,name=fakeip,proto3" json:"fakeip,omitempty"`                           // включить FakeIP (как в Karing)
-	SplitRu       bool                   `protobuf:"varint,4,opt,name=split_ru,json=splitRu,proto3" json:"split_ru,omitempty"`          // РФ напрямую (geosite/geoip ru → direct)
-	TunStack      string                 `protobuf:"bytes,5,opt,name=tun_stack,json=tunStack,proto3" json:"tun_stack,omitempty"`        // gvisor | system | mixed
-	TunEnabled    bool                   `protobuf:"varint,6,opt,name=tun_enabled,json=tunEnabled,proto3" json:"tun_enabled,omitempty"` // системный TUN (иначе локальный SOCKS)
-	Autostart     bool                   `protobuf:"varint,7,opt,name=autostart,proto3" json:"autostart,omitempty"`                     // автозапуск при входе в систему + авто-подключение
+	DnsRemote     string                 `protobuf:"bytes,1,opt,name=dns_remote,json=dnsRemote,proto3" json:"dns_remote,omitempty"`
+	DnsDirect     string                 `protobuf:"bytes,2,opt,name=dns_direct,json=dnsDirect,proto3" json:"dns_direct,omitempty"`
+	Fakeip        bool                   `protobuf:"varint,3,opt,name=fakeip,proto3" json:"fakeip,omitempty"`
+	SplitRu       bool                   `protobuf:"varint,4,opt,name=split_ru,json=splitRu,proto3" json:"split_ru,omitempty"`
+	TunStack      string                 `protobuf:"bytes,5,opt,name=tun_stack,json=tunStack,proto3" json:"tun_stack,omitempty"` // gvisor | system | mixed
+	TunEnabled    bool                   `protobuf:"varint,6,opt,name=tun_enabled,json=tunEnabled,proto3" json:"tun_enabled,omitempty"`
+	Autostart     bool                   `protobuf:"varint,7,opt,name=autostart,proto3" json:"autostart,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1030,18 +1028,17 @@ func (*ShutdownResponse) Descriptor() ([]byte, []int) {
 	return file_rift_v1_rift_proto_rawDescGZIP(), []int{19}
 }
 
-// Connection — одно активное соединение (из clash-API sing-box).
 type Connection struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Host          string                 `protobuf:"bytes,1,opt,name=host,proto3" json:"host,omitempty"`                             // домен (если есть) или IP назначения
-	Dest          string                 `protobuf:"bytes,2,opt,name=dest,proto3" json:"dest,omitempty"`                             // IP:порт назначения
-	Network       string                 `protobuf:"bytes,3,opt,name=network,proto3" json:"network,omitempty"`                       // tcp | udp
-	Outbound      string                 `protobuf:"bytes,4,opt,name=outbound,proto3" json:"outbound,omitempty"`                     // куда направлено: proxy | direct | block
-	Upload        uint64                 `protobuf:"varint,5,opt,name=upload,proto3" json:"upload,omitempty"`                        // всего отправлено, байт
-	Download      uint64                 `protobuf:"varint,6,opt,name=download,proto3" json:"download,omitempty"`                    // всего получено, байт
-	UpSpeed       uint64                 `protobuf:"varint,7,opt,name=up_speed,json=upSpeed,proto3" json:"up_speed,omitempty"`       // скорость отправки, байт/с
-	DownSpeed     uint64                 `protobuf:"varint,8,opt,name=down_speed,json=downSpeed,proto3" json:"down_speed,omitempty"` // скорость загрузки, байт/с
-	Rule          string                 `protobuf:"bytes,9,opt,name=rule,proto3" json:"rule,omitempty"`                             // сработавшее правило маршрутизации
+	Host          string                 `protobuf:"bytes,1,opt,name=host,proto3" json:"host,omitempty"`
+	Dest          string                 `protobuf:"bytes,2,opt,name=dest,proto3" json:"dest,omitempty"`
+	Network       string                 `protobuf:"bytes,3,opt,name=network,proto3" json:"network,omitempty"`
+	Outbound      string                 `protobuf:"bytes,4,opt,name=outbound,proto3" json:"outbound,omitempty"` // proxy | direct | block
+	Upload        uint64                 `protobuf:"varint,5,opt,name=upload,proto3" json:"upload,omitempty"`
+	Download      uint64                 `protobuf:"varint,6,opt,name=download,proto3" json:"download,omitempty"`
+	UpSpeed       uint64                 `protobuf:"varint,7,opt,name=up_speed,json=upSpeed,proto3" json:"up_speed,omitempty"`
+	DownSpeed     uint64                 `protobuf:"varint,8,opt,name=down_speed,json=downSpeed,proto3" json:"down_speed,omitempty"`
+	Rule          string                 `protobuf:"bytes,9,opt,name=rule,proto3" json:"rule,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1332,7 +1329,7 @@ const file_rift_v1_rift_proto_rawDesc = "" +
 	"\n" +
 	"WatchStats\x12\x1a.rift.v1.WatchStatsRequest\x1a\x0e.rift.v1.Stats0\x01\x12:\n" +
 	"\tWatchLogs\x12\x19.rift.v1.WatchLogsRequest\x1a\x10.rift.v1.LogLine0\x01\x12O\n" +
-	"\x10WatchConnections\x12 .rift.v1.WatchConnectionsRequest\x1a\x17.rift.v1.ConnectionList0\x01B3Z1github.com/bodaue/rift/internal/ipc/rift/v1;riftv1b\x06proto3"
+	"\x10WatchConnections\x12 .rift.v1.WatchConnectionsRequest\x1a\x17.rift.v1.ConnectionList0\x01B4Z2github.com/bodaue/rift/internal/ipc/rift/v1;riftv1b\x06proto3"
 
 var (
 	file_rift_v1_rift_proto_rawDescOnce sync.Once

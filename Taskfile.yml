@@ -2,7 +2,7 @@ version: '3'
 
 vars:
   FE: cmd/gui/frontend
-  # build-теги и флаги линкера для sing-box (Reality=utls, gVisor-стек, linkname для Go 1.23+)
+  # build tags / linker flags for sing-box (utls, gVisor, linkname)
   TAGS: with_gvisor,with_utls,with_clash_api,badlinkname,tfogo_checklinkname0
   LDFLAGS: -checklinkname=0 -X internal/godebug.defaultGODEBUG=multipathtcp=0
 

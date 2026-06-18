@@ -18,25 +18,19 @@ import (
 )
 
 const (
-	// TunInterfaceName — фикс. имя TUN-устройства (для чтения счётчиков трафика).
 	TunInterfaceName = "rift0"
-	// ClashController/ClashSecret — локальный clash-API sing-box (список соединений).
-	ClashController = "127.0.0.1:9595"
-	ClashSecret     = "rift-local-9f3a2b"
+	ClashController  = "127.0.0.1:9595"
+	ClashSecret      = "rift-local-9f3a2b"
 )
 
-// SingTunnel — настоящее ядро на встроенном sing-box.
-// mode: "tun" (системный туннель, нужен root) или "mixed" (локальный SOCKS, без root).
 type SingTunnel struct {
 	socksPort int
-	dir       string // куда писать кэш fakeip и лог ядра
+	dir       string
 
 	mu       sync.Mutex
 	instance *box.Box
 }
 
-// NewSing создаёт ядро sing-box. Режим (системный TUN или локальный SOCKS)
-// выбирается при каждом Start по настройке settings.TunEnabled.
 func NewSing(socksPort int, dir string) *SingTunnel {
 	if socksPort == 0 {
 		socksPort = 1080
@@ -44,7 +38,6 @@ func NewSing(socksPort int, dir string) *SingTunnel {
 	return &SingTunnel{socksPort: socksPort, dir: dir}
 }
 
-// Start собирает конфиг из профиля и настроек и поднимает sing-box.
 func (t *SingTunnel) Start(_ context.Context, p *config.Profile, s store.Settings) error {
 	if p == nil || p.Server == "" || p.UUID == "" || p.Port == 0 {
 		return fmt.Errorf("неполный профиль: нужны server, uuid и port")
@@ -68,10 +61,6 @@ func (t *SingTunnel) Start(_ context.Context, p *config.Profile, s store.Setting
 		return fmt.Errorf("разбор конфига sing-box: %w", err)
 	}
 
-	// Создаём (но НЕ стартуем) новый box до закрытия старого: парсинг/валидация
-	// конфига — самые частые ошибки при смене настроек «на лету», ловим их, пока
-	// старое соединение ещё живо. TUN/clash-порт занимает только Start(), поэтому
-	// конфликта двух box на этом этапе нет.
 	instance, err := box.New(box.Options{Context: ctx, Options: opts})
 	if err != nil {
 		return fmt.Errorf("создание sing-box: %w", err)
@@ -89,7 +78,6 @@ func (t *SingTunnel) Start(_ context.Context, p *config.Profile, s store.Setting
 	return nil
 }
 
-// Stop останавливает туннель.
 func (t *SingTunnel) Stop() error {
 	t.mu.Lock()
 	defer t.mu.Unlock()
@@ -101,14 +89,12 @@ func (t *SingTunnel) Stop() error {
 	return err
 }
 
-// Running сообщает, поднят ли туннель.
 func (t *SingTunnel) Running() bool {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	return t.instance != nil
 }
 
-// vlessOutbound собирает VLESS-аутбаунд из профиля.
 func vlessOutbound(p *config.Profile) map[string]any {
 	proxy := map[string]any{
 		"type":            "vless",
@@ -163,29 +149,20 @@ const (
 	geositeRURuleSet = "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-category-ru.srs"
 )
 
-// firstHost берёт первый сервер из строки (через запятую/пробел). Стоковый sing-box
-// использует один DNS на путь, поэтому список не «гоняется» — берём первый.
 func firstHost(s string) string {
 	for _, f := range strings.FieldsFunc(s, func(r rune) bool { return r == ',' || r == ' ' || r == ';' }) {
 		if f != "" {
 			return f
 		}
 	}
-	return "1.1.1.1" // пусто/одни разделители — безопасный дефолт, иначе ядро не стартует
+	return "1.1.1.1"
 }
 
-// buildConfig собирает JSON-конфиг sing-box из профиля и настроек.
 func buildConfig(p *config.Profile, mode string, socksPort int, s store.Settings, dir string) ([]byte, error) {
-	// Поддерживаем только tcp/ws — для grpc/h2/quic vlessOutbound молча соберёт
-	// конфиг без транспорта, и узел не подключится. Лучше явная ошибка.
 	if p.Transport != "" && p.Transport != "tcp" && p.Transport != "ws" {
 		return nil, fmt.Errorf("транспорт %q пока не поддержан (только tcp/ws)", p.Transport)
 	}
 
-	// --- inbound ---
-	// mode "proxy" → локальный SOCKS/HTTP (без root); иначе системный TUN.
-	// NB: "mixed" здесь — тип inbound'а sing-box (SOCKS+HTTP на одном порту),
-	// это НЕ то же самое, что TUN-стек "mixed" (см. settings.TunStack).
 	var inbound map[string]any
 	if mode == "proxy" {
 		inbound = map[string]any{
@@ -203,18 +180,16 @@ func buildConfig(p *config.Profile, mode string, socksPort int, s store.Settings
 			"type":           "tun",
 			"tag":            "in",
 			"interface_name": TunInterfaceName,
-			// 10.198.0.1/30 — вне LAN (192.168.x), docker (172.17–172.23) и Karing (10.20.x)
-			"address":      []string{"10.198.0.1/30"},
-			"auto_route":   true,
-			"strict_route": false,
-			"stack":        stack,
+			"address":        []string{"10.198.0.1/30"},
+			"auto_route":     true,
+			"strict_route":   false,
+			"stack":          stack,
 		}
 	}
 
-	useFakeIP := s.FakeIP && mode != "proxy" // fakeip требует cache_file → только в TUN (под root)
-	needCache := useFakeIP || (s.SplitRU)    // cache_file нужен для fakeip и для кэша rule-set
+	useFakeIP := s.FakeIP && mode != "proxy"
+	needCache := useFakeIP || (s.SplitRU)
 
-	// --- DNS ---
 	dnsServers := []any{
 		map[string]any{"tag": "remote", "type": "https", "server": firstHost(s.DNSRemote), "detour": "proxy",
 			"domain_resolver": map[string]any{"server": "direct", "strategy": "ipv4_only"}},
@@ -236,7 +211,6 @@ func buildConfig(p *config.Profile, mode string, socksPort int, s store.Settings
 		"independent_cache": true,
 	}
 
-	// --- route ---
 	routeRules := []any{
 		map[string]any{"action": "sniff"},
 		map[string]any{"protocol": "dns", "action": "hijack-dns"},
@@ -271,7 +245,6 @@ func buildConfig(p *config.Profile, mode string, socksPort int, s store.Settings
 		"route": route,
 	}
 	experimental := map[string]any{
-		// clash-API для списка активных соединений (читает riftd на localhost).
 		"clash_api": map[string]any{
 			"external_controller": ClashController,
 			"secret":              ClashSecret,

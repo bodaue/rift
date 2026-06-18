@@ -25,8 +25,8 @@
   let showConns = $state(false);
   let connections = $state<Conn[]>([]);
 
-  let autoTried = false; // авто-подключение при автозапуске — только раз
-  let synced = false; // профили/настройки подтянуты после поднятия демона — только раз
+  let autoTried = false;
+  let synced = false;
 
   const st = $derived(status.state);
   const connected = $derived(st === "connected");
@@ -52,7 +52,6 @@
       status = await Bridge.GetStatus();
       settings = await Bridge.GetSettings();
     } catch (_) {
-      // демон ещё не поднят — это нормально
     }
   }
 
@@ -60,8 +59,6 @@
     refresh();
     const offStatus = Events.On("status", async (e: any) => {
       status = e.data;
-      // Демон ответил — один раз подтягиваем профили и настройки (на старте список
-      // мог быть пуст, пока демон поднимался). Дальше профили меняет add/remove сам.
       if (!synced) {
         try {
           profiles = await Bridge.ListProfiles();
@@ -70,7 +67,6 @@
           synced = true;
         } catch (_) {}
       }
-      // авто-подключение при автозапуске (один раз за сессию)
       if (settings.autostart && !autoTried && selectedId && status.state === "disconnected") {
         autoTried = true;
         toggle();
@@ -82,7 +78,7 @@
   });
 
   async function toggle() {
-    if (busy) return; // не допускаем перекрытия (кнопка + программный авто-connect)
+    if (busy) return;
     error = "";
     busy = true;
     try {
@@ -128,7 +124,6 @@
     error = "";
   }
 
-  // авто-фокус на поле, когда карточка раскрывается в инпут
   function autofocus(node: HTMLInputElement) {
     node.focus();
   }
@@ -139,7 +134,6 @@
       if (selectedId === id) selectedId = "";
       await refresh();
     } catch (_) {
-      // игнорируем
     }
   }
 
@@ -653,7 +647,6 @@
     text-align: center;
   }
 
-  /* --- настройки --- */
   .settings-overlay {
     position: fixed;
     inset: 0;
@@ -746,7 +739,6 @@
   .save-btn:not(:disabled):hover { filter: brightness(1.08); }
   .settings-hint { font-size: 11px; color: var(--muted); text-align: center; }
 
-  /* --- соединения --- */
   .conns-card {
     width: 100%;
     max-width: 370px;

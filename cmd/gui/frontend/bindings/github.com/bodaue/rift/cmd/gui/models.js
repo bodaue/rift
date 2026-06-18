@@ -361,7 +361,6 @@ export class StatusDTO {
     constructor($$source = {}) {
         if (!("state" in $$source)) {
             /**
-             * disconnected | connecting | connected | error
              * @member
              * @type {string}
              */

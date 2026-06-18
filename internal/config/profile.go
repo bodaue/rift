@@ -1,4 +1,4 @@
-// Package config парсит share-ссылки и подписки в профили прокси-узлов.
+// Package config parses share links into proxy profiles.
 package config
 
 import (
@@ -10,30 +10,27 @@ import (
 	"strings"
 )
 
-// Profile — распарсенный прокси-узел. Поля сверх базовых нужны,
-// чтобы из профиля собрать sing-box outbound.
 type Profile struct {
 	ID       string
 	Name     string
-	Protocol string // vless, vmess, trojan, ...
+	Protocol string
 	Server   string
 	Port     uint16
 	RawURI   string
 
 	UUID        string
 	Flow        string
-	Security    string // tls, reality, none
+	Security    string
 	SNI         string
 	Fingerprint string
-	PublicKey   string // reality pbk
-	ShortID     string // reality sid
+	PublicKey   string
+	ShortID     string
 	ALPN        []string
-	Transport   string // "", ws, grpc
+	Transport   string
 	WSPath      string
 	WSHost      string
 }
 
-// ParseURI определяет схему ссылки и парсит её в Profile.
 func ParseURI(raw string) (*Profile, error) {
 	raw = strings.TrimSpace(raw)
 	switch {
@@ -48,7 +45,6 @@ func ParseURI(raw string) (*Profile, error) {
 	}
 }
 
-// parseVLESS разбирает vless://<uuid>@<host>:<port>?<params>#<name>.
 func parseVLESS(raw string) (*Profile, error) {
 	u, err := url.Parse(raw)
 	if err != nil {
@@ -92,7 +88,6 @@ func parseVLESS(raw string) (*Profile, error) {
 	if p.Security == "" {
 		p.Security = "none"
 	}
-	// type=tcp означает отсутствие отдельного транспорта
 	if p.Transport == "tcp" {
 		p.Transport = ""
 	}
@@ -105,7 +100,6 @@ func parseVLESS(raw string) (*Profile, error) {
 	return p, nil
 }
 
-// idFor даёт стабильный короткий id по содержимому ссылки.
 func idFor(raw string) string {
 	sum := sha1.Sum([]byte(raw))
 	return hex.EncodeToString(sum[:8])

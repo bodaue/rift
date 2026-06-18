@@ -1,6 +1,4 @@
-// Command riftd — привилегированный демон Rift: поднимает прокси-ядро (sing-box) и
-// TUN, отдаёт управление по ConnectRPC через unix-сокет. Профили и настройки
-// хранятся на диске (internal/store).
+// Command riftd is the privileged Rift daemon.
 package main
 
 import (
@@ -32,7 +30,6 @@ import (
 
 const defaultSocket = "/tmp/rift.sock"
 
-// service реализует riftv1connect.RiftServiceHandler.
 type service struct {
 	store  *store.Store
 	tunnel core.Tunnel
@@ -62,10 +59,7 @@ func newService(log *slog.Logger, st *store.Store, tunnel core.Tunnel) *service 
 	}
 }
 
-// setStatus сохраняет статус и рассылает подписчикам. proto-сообщения НЕ
-// потокобезопасны (общий sizeCache при маршалинге), поэтому и в хранилище, и
-// каждому подписчику кладём отдельную копию — чтобы исходный объект (его маршалит
-// горутина RPC-ответа) и читатели не трогали один и тот же объект параллельно.
+// proto messages aren't concurrency-safe; clone for each reader.
 func (s *service) setStatus(st *riftv1.Status) {
 	s.mu.Lock()
 	s.status = proto.Clone(st).(*riftv1.Status)
@@ -201,8 +195,6 @@ func (s *service) WatchStats(ctx context.Context, _ *connect.Request[riftv1.Watc
 		case <-ctx.Done():
 			return nil
 		case now := <-t.C:
-			// Считаем трафик по счётчикам TUN-устройства: tx = выгрузка, rx = загрузка.
-			// Делим на фактический интервал — тикер может дрейфовать под нагрузкой.
 			rx, tx := readTunStats(core.TunInterfaceName)
 			var up, down uint64
 			if !first {
@@ -230,7 +222,6 @@ func (s *service) WatchStats(ctx context.Context, _ *connect.Request[riftv1.Watc
 	}
 }
 
-// readTunStats читает счётчики байт TUN-устройства (0, если интерфейса нет — например, в proxy-режиме).
 func readTunStats(iface string) (rx, tx uint64) {
 	base := "/sys/class/net/" + iface + "/statistics/"
 	return readUintFile(base + "rx_bytes"), readUintFile(base + "tx_bytes")
@@ -267,9 +258,6 @@ type clashConn struct {
 	} `json:"metadata"`
 }
 
-// fetchConnections тянет активные соединения из clash-API sing-box и считает
-// скорость по каждому (дельта к прошлому снимку). Если туннель не поднят —
-// clash-API недоступен и возвращается пустой список.
 func fetchConnections(client *http.Client, prev map[string]clashTraffic, interval float64) *riftv1.ConnectionList {
 	out := &riftv1.ConnectionList{}
 	req, err := http.NewRequest(http.MethodGet, "http://"+core.ClashController+"/connections", nil)
@@ -286,7 +274,7 @@ func fetchConnections(client *http.Client, prev map[string]clashTraffic, interva
 
 	var data clashConnResp
 	if err := json.NewDecoder(resp.Body).Decode(&data); err != nil {
-		clear(prev) // снапшот пропущен — на следующем тике считаем скорость с нуля, а не по протухшему prev
+		clear(prev)
 		return out
 	}
 	out.TotalUp = data.UploadTotal
@@ -330,7 +318,6 @@ func fetchConnections(client *http.Client, prev map[string]clashTraffic, interva
 		prev[k] = v
 	}
 
-	// самые активные — сверху, ограничиваем список
 	sort.Slice(out.Connections, func(i, j int) bool {
 		return out.Connections[i].Download+out.Connections[i].Upload >
 			out.Connections[j].Download+out.Connections[j].Upload
@@ -434,7 +421,6 @@ func main() {
 		log.Info("riftd слушает", "socket", *socket, "store", st.Dir())
 		if err := srv.Serve(ln); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			log.Error("serve", "err", err)
-			// сервер упал — будим main, иначе демон останется «зомби» без RPC
 			svc.quitOnce.Do(func() { close(svc.quit) })
 		}
 	}()
@@ -448,8 +434,6 @@ func main() {
 
 	log.Info("останавливаюсь")
 	_ = svc.tunnel.Stop()
-	// Стримы (Watch*) завершаются только по отмене своего запроса, а Shutdown их не
-	// отменяет — поэтому ждём недолго и принудительно рвём соединения через Close.
 	ctx, cancel := context.WithTimeout(context.Background(), 1500*time.Millisecond)
 	defer cancel()
 	if err := srv.Shutdown(ctx); err != nil {
