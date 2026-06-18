@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Name=My Product
+Comment=A rift application
+# The Exec line includes %u to pass the URL to the application
+Exec=/usr/local/bin/rift %u
+Terminal=false
+Type=Application
+Icon=rift
+Categories=Utility;
+StartupWMClass=rift
+
+ 
