@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<title>Rift — концепты логотипа</title>
+<style>
+  :root {
+    --bg:#15151c; --tile:#191a22; --brand:#d6a86a; --text:#ece9f0; --muted:#7b8099;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:28px; background:var(--bg); color:var(--text);
+    font-family:"Inter",system-ui,-apple-system,sans-serif; }
+  h1 { font-size:19px; font-weight:700; margin:0 0 4px; }
+  .hint { font-size:13px; color:var(--muted); margin-bottom:24px; max-width:760px; line-height:1.5; }
+  .grid { display:flex; gap:22px; flex-wrap:wrap; }
+  .card { width:230px; background:#1b1c25; border:1px solid rgba(255,255,255,.06);
+    border-radius:16px; padding:18px; display:flex; flex-direction:column; align-items:center; gap:14px; }
+  .num { font-size:13px; font-weight:600; color:var(--brand); align-self:flex-start; }
+  .ic { width:96px; height:96px; }
+  .row { display:flex; align-items:center; gap:16px; width:100%; justify-content:center; }
+  .mini { width:22px; height:22px; }
+  .mini.s { width:16px; height:16px; }
+  .wm { display:flex; align-items:center; gap:8px; }
+  .wm svg { width:26px; height:26px; }
+  .wm span { font-size:21px; font-weight:700; letter-spacing:.5px; color:var(--brand); }
+  .lbl { font-size:11px; color:var(--muted); align-self:flex-start; line-height:1.4; }
+  .sep { width:100%; height:1px; background:rgba(255,255,255,.06); }
+</style>
+</head>
+<body>
+  <h1>Rift — концепты логотипа (тема «Dracula × кофе»)</h1>
+  <div class="hint">Все векторные (SVG), карамель на тёмной плитке. Идея — разлом / портал. В каждой карточке: иконка 96px, мини 22px и 16px (тест трея), вордмарк. Скажи номер — доведу его, сделаю чистовой вордмарк и отрендерю PNG для трея/окна.</div>
+
+  <!-- определения символов -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="2" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+
+    <symbol id="tile" viewBox="0 0 100 100"><rect x="3" y="3" width="94" height="94" rx="27" fill="#191a22"/></symbol>
+
+    <symbol id="sym-portal" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="28" fill="none" stroke="#d6a86a" stroke-width="6.5"/>
+      <path d="M50 24 Q61 50 50 76 Q39 50 50 24 Z" fill="#d6a86a"/>
+    </symbol>
+
+    <symbol id="sym-mono" viewBox="0 0 100 100">
+      <path d="M40 78 V26 H58 Q72 26 72 40 Q72 53 58 53 H40 M56 53 L72 78"
+        fill="none" stroke="#d6a86a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+
+    <symbol id="sym-cleft" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="28" fill="#d6a86a"/>
+      <path d="M50 20 L45 38 L55 54 L47 80" fill="none" stroke="#191a22" stroke-width="6"
+        stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+
+    <symbol id="sym-arc" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="5" fill="#d6a86a"/>
+      <path d="M70 33 A26 26 0 1 0 70 67" fill="none" stroke="#d6a86a" stroke-width="5" stroke-linecap="round" opacity="0.9"/>
+      <path d="M64 38 A18 18 0 1 0 64 62" fill="none" stroke="#d6a86a" stroke-width="5" stroke-linecap="round" opacity="0.55"/>
+    </symbol>
+
+    <symbol id="sym-vesica" viewBox="0 0 100 100">
+      <circle cx="38" cy="50" r="23" fill="none" stroke="#d6a86a" stroke-width="3"/>
+      <circle cx="62" cy="50" r="23" fill="none" stroke="#d6a86a" stroke-width="3"/>
+      <path d="M50 31 A23 23 0 0 1 50 69 A23 23 0 0 1 50 31 Z" fill="#d6a86a"/>
+    </symbol>
+
+    <symbol id="sym-bolt" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="28" fill="none" stroke="#d6a86a" stroke-width="2.5" opacity="0.45"/>
+      <path d="M50 22 L43 44 L54 50 L46 78" fill="none" stroke="#d6a86a" stroke-width="6"
+        stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+    </symbol>
+
+    <symbol id="sym-tunnel" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="28" fill="none" stroke="#d6a86a" stroke-width="6"/>
+      <path d="M36 55 L50 41 L64 55" fill="none" stroke="#d6a86a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M36 67 L50 53 L64 67" fill="none" stroke="#d6a86a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+    </symbol>
+
+    <symbol id="sym-eye" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="28" fill="none" stroke="#d6a86a" stroke-width="6"/>
+      <path d="M28 50 Q50 37 72 50 Q50 63 28 50 Z" fill="#d6a86a"/>
+      <circle cx="50" cy="50" r="6.5" fill="#191a22"/>
+    </symbol>
+  </svg>
+
+  <div class="grid">
+
+    <div class="card">
+      <div class="num">1. Портал-разлом</div>
+      <svg class="ic" viewBox="0 0 100 100"><use href="#tile"/><use href="#sym-portal"/></svg>
+      <div class="row">
+        <svg class="mini" viewBox="0 0 100 100"><use href="#tile"/><use href="#sym-portal"/></svg>
+        <svg class="mini s" viewBox="0 0 100 100"><use href="#tile"/><use href="#sym-portal"/></svg>
+        <div class="wm"><svg viewBox="0 0 100 100"><use href="#sym-portal"/></svg><span>Rift</span></div>
+      </div>
+      <div class="sep"></div>
+      <div class="lbl">Кольцо + вертикальная щель-разлом. Прямая отсылка к порталу в UI.</div>
+    </div>
+
+    <div class="card">
+      <div class="num">2. Монограмма R</div>
+      <svg class="ic" viewBox="0 0 100 100"><use href="#tile"/><use href="#sym-mono"/></svg>
+      <div class="row">
+        <svg class="mini" viewBox="0 0 100 100"><use href="#tile"/><use href="#sym-mono"/></svg>
+        <svg class="mini s" viewBox="0 0 100 100"><use href="#tile"/><use href="#sym-mono"/></svg>
+        <div class="wm"><svg viewBox="0 0 100 100"><use href="#sym-mono"/></svg><span>Rift</span></div>
+      </div>
+      <div class="sep"></div>
+      <div class="lbl">Геометрическая буква R. Узнаваемо, нейтрально, читается даже в 16px.</div>
+    </div>
+
+    <div class="card">
+      <div class="num">3. Тектонический разлом</div>
+      <svg class="ic" viewBox="0 0 100 100"><use href="#tile"/><use href="#sym-cleft"/></svg>
+      <div class="row">
+        <svg class="mini" viewBox="0 0 100 100"><use href="#tile"/><use href="#sym-cleft"/></svg>
+        <svg class="mini s" viewBox="0 0 100 100"><use href="#tile"/><use href="#sym-cleft"/></svg>
+        <div class="wm"><svg viewBox="0 0 100 100"><use href="#sym-cleft"/></svg><span>Rift</span></div>
+      </div>
+      <div class="sep"></div>
+      <div class="lbl">Цельный диск, расколотый трещиной. Самое буквальное «rift».</div>
+    </div>
+
+    <div class="card">
+      <div class="num">4. Волны портала</div>
+      <svg class="ic" viewBox="0 0 100 100"><use href="#tile"/><use href="#sym-arc"/></svg>
+      <div class="row">
+        <svg class="mini" viewBox="0 0 100 100"><use href="#tile"/><use href="#sym-arc"/></svg>
+        <svg class="mini s" viewBox="0 0 100 100"><use href="#tile"/><use href="#sym-arc"/></svg>
+        <div class="wm"><svg viewBox="0 0 100 100"><use href="#sym-arc"/></svg><span>Rift</span></div>
+      </div>
+      <div class="sep"></div>
+      <div class="lbl">Концентрические дуги с разрывом справа — сигнал, раскрытие портала.</div>
+    </div>
+
+    <div class="card">
+      <div class="num">5. Линза (vesica)</div>
+      <svg class="ic" viewBox="0 0 100 100"><use href="#tile"/><use href="#sym-vesica"/></svg>
+      <div class="row">
+        <svg class="mini" viewBox="0 0 100 100"><use href="#tile"/><use href="#sym-vesica"/></svg>
+        <svg class="mini s" viewBox="0 0 100 100"><use href="#tile"/><use href="#sym-vesica"/></svg>
+        <div class="wm"><svg viewBox="0 0 100 100"><use href="#sym-vesica"/></svg><span>Rift</span></div>
+      </div>
+      <div class="sep"></div>
+      <div class="lbl">Два кольца, между ними — разлом-линза. Минимализм, «проход между мирами».</div>
+    </div>
+
+    <div class="card">
+      <div class="num">6. Трещина-свет</div>
+      <svg class="ic" viewBox="0 0 100 100"><use href="#tile"/><use href="#sym-bolt"/></svg>
+      <div class="row">
+        <svg class="mini" viewBox="0 0 100 100"><use href="#tile"/><use href="#sym-bolt"/></svg>
+        <svg class="mini s" viewBox="0 0 100 100"><use href="#tile"/><use href="#sym-bolt"/></svg>
+        <div class="wm"><svg viewBox="0 0 100 100"><use href="#sym-bolt"/></svg><span>Rift</span></div>
+      </div>
+      <div class="sep"></div>
+      <div class="lbl">Светящаяся трещина в тёмном круге (лёгкое свечение). Энергично.</div>
+    </div>
+
+    <div class="card">
+      <div class="num">7. Туннель ▲</div>
+      <svg class="ic" viewBox="0 0 100 100"><use href="#tile"/><use href="#sym-tunnel"/></svg>
+      <div class="row">
+        <svg class="mini" viewBox="0 0 100 100"><use href="#tile"/><use href="#sym-tunnel"/></svg>
+        <svg class="mini s" viewBox="0 0 100 100"><use href="#tile"/><use href="#sym-tunnel"/></svg>
+        <div class="wm"><svg viewBox="0 0 100 100"><use href="#sym-tunnel"/></svg><span>Rift</span></div>
+      </div>
+      <div class="sep"></div>
+      <div class="lbl">Кольцо + двойной шеврон вверх. Намёк на туннель/защиту, ближе к VPN.</div>
+    </div>
+
+    <div class="card">
+      <div class="num">8. Глаз портала</div>
+      <svg class="ic" viewBox="0 0 100 100"><use href="#tile"/><use href="#sym-eye"/></svg>
+      <div class="row">
+        <svg class="mini" viewBox="0 0 100 100"><use href="#tile"/><use href="#sym-eye"/></svg>
+        <svg class="mini s" viewBox="0 0 100 100"><use href="#tile"/><use href="#sym-eye"/></svg>
+        <div class="wm"><svg viewBox="0 0 100 100"><use href="#sym-eye"/></svg><span>Rift</span></div>
+      </div>
+      <div class="sep"></div>
+      <div class="lbl">Кольцо + горизонтальная линза-зрачок. Спокойно, «наблюдение/проход».</div>
+    </div>
+
+  </div>
+</body>
+</html>

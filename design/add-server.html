@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<title>Rift — варианты добавления сервера</title>
+<style>
+  :root {
+    --bg:#22232e; --panel:#2d2f3c; --panel2:#191a22; --core:#191a22;
+    --text:#ece9f0; --muted:#7b8099; --muted2:#c3bfce;
+    --brand:#d6a86a; --brand-soft:rgba(214,168,106,.14);
+    --border:rgba(255,255,255,.07); --danger:#d9685a; --btnText:#191a22;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px;
+    background: #15151c; color: var(--text);
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+  }
+  h1 { font-size: 19px; font-weight: 700; margin: 0 0 4px; }
+  .hint { font-size: 13px; color: var(--muted); margin-bottom: 24px; max-width: 720px; line-height: 1.5; }
+  .grid { display: flex; gap: 24px; flex-wrap: wrap; }
+  .frame { width: 300px; }
+  .name { font-size: 13px; font-weight: 600; color: var(--brand); margin-bottom: 3px; }
+  .desc { font-size: 11.5px; color: var(--muted); margin-bottom: 10px; line-height: 1.4; min-height: 32px; }
+
+  /* ---- мини-приложение (полный главный экран) ---- */
+  .app {
+    position: relative;
+    height: 600px; width: 100%;
+    display: flex; flex-direction: column; gap: 11px;
+    padding: 16px;
+    background: var(--bg);
+    border-radius: 16px; border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .head { display: flex; align-items: center; justify-content: space-between; }
+  .brand { font-size: 18px; font-weight: 700; letter-spacing: .5px; color: var(--brand); }
+  .hr { display: flex; align-items: center; gap: 11px; color: var(--muted); font-size: 15px; }
+  .ic { cursor: pointer; }
+  .ic.add { color: var(--brand); font-size: 17px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 8px var(--brand); }
+
+  /* портал */
+  .hero { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .portal { position: relative; width: 118px; height: 118px; display: grid; place-items: center; margin-top: 2px; }
+  .ring {
+    position: absolute; inset: 0; border-radius: 50%;
+    border: 1.5px solid color-mix(in srgb, var(--brand) 60%, transparent);
+    background: color-mix(in srgb, var(--brand) 13%, transparent);
+    box-shadow: 0 0 42px -13px var(--brand), inset 0 0 24px -14px var(--brand);
+  }
+  .ring.r2 { inset: 11px; opacity: .4; border-style: dashed; background: transparent; box-shadow: none; }
+  .core {
+    position: relative; z-index: 1; width: 88px; height: 88px; border-radius: 50%;
+    background: var(--core); border: 1px solid color-mix(in srgb, var(--brand) 30%, var(--border));
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  }
+  .core .pl { font-size: 12.5px; font-weight: 600; color: var(--text); }
+  .core .ps { font-size: 9.5px; color: var(--muted); }
+  .statusline { font-size: 11.5px; color: var(--muted2); text-align: center; }
+  .exitip { font-size: 10.5px; color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }
+
+  /* скорости */
+  .stats { display: flex; gap: 8px; justify-content: center; }
+  .stat { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted2); background: var(--panel); border: 1px solid var(--border); padding: 5px 11px; border-radius: 9px; font-variant-numeric: tabular-nums; }
+  .stat .a { color: var(--brand); font-weight: 700; }
+  .stat .a.up { color: var(--muted2); }
+
+  .shead { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+  .servers { flex: 1; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+  .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .row { display: flex; align-items: center; gap: 8px; padding: 9px 11px; border-radius: 11px; background: var(--panel); border: 1px solid transparent; }
+  .row.sel { border-color: var(--brand); background: var(--brand-soft); }
+  .rm { flex: 1; min-width: 0; }
+  .rn { font-size: 13.5px; color: var(--text); }
+  .rs { font-size: 10.5px; color: var(--muted); }
+  .del { border: none; background: transparent; color: var(--muted); font-size: 12px; cursor: pointer; }
+
+  /* базовые элементы добавления */
+  .inp { flex: 1; background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; color: var(--text); font-size: 12.5px; }
+  .inp::placeholder { color: var(--muted); }
+  .addb-sq { border: none; border-radius: 10px; width: 40px; font-size: 18px; color: var(--btnText); background: var(--brand); cursor: pointer; }
+
+  /* === V1 FAB === */
+  .fab {
+    position: absolute; right: 16px; bottom: 16px;
+    width: 50px; height: 50px; border-radius: 50%;
+    background: var(--brand); color: var(--btnText);
+    display: grid; place-items: center; font-size: 26px; font-weight: 600;
+    border: none; cursor: pointer;
+    box-shadow: 0 8px 22px -6px rgba(214,168,106,.55);
+  }
+
+  /* === V2 full-width кнопка === */
+  .btn-full {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    border: none; border-radius: 11px; padding: 11px;
+    background: var(--brand); color: var(--btnText);
+    font-size: 13.5px; font-weight: 600; cursor: pointer; font-family: inherit;
+  }
+  .btn-full .p { font-size: 17px; }
+
+  /* === V4 раскрытое поле (с крестиком-сворачиванием) === */
+  .add-row { display: flex; gap: 8px; }
+  .add-row .x { border: none; background: var(--panel); color: var(--muted); border-radius: 10px; width: 38px; cursor: pointer; font-size: 14px; }
+
+  /* === V5 dashed-карточка === */
+  .add-card {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 11px; border-radius: 11px;
+    border: 1.5px dashed color-mix(in srgb, var(--brand) 45%, transparent);
+    background: transparent; color: var(--brand);
+    font-size: 13px; font-weight: 500; cursor: pointer;
+  }
+
+  /* === V6 модалка === */
+  .overlay {
+    position: absolute; inset: 0; z-index: 5;
+    background: rgba(10,10,15,.62); backdrop-filter: blur(3px);
+    display: flex; align-items: center; justify-content: center; padding: 18px;
+  }
+  .modal {
+    width: 100%; background: var(--panel2); border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .modal-h { display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 600; }
+  .modal-h .x { border: none; background: transparent; color: var(--muted); font-size: 14px; cursor: pointer; }
+  .modal .inp { width: 100%; }
+  .modal-actions { display: flex; gap: 8px; }
+  .btn-ghost { flex: 1; border: 1px solid var(--border); background: transparent; color: var(--muted2); border-radius: 10px; padding: 9px; font-size: 12.5px; cursor: pointer; font-family: inherit; }
+  .btn-primary { flex: 1; border: none; background: var(--brand); color: var(--btnText); border-radius: 10px; padding: 9px; font-size: 12.5px; font-weight: 600; cursor: pointer; font-family: inherit; }
+
+  /* === V7 настройки === */
+  .set-block { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .set-title { font-size: 12px; color: var(--muted2); font-weight: 600; }
+
+  /* === V8 чип === */
+  .chip {
+    align-self: flex-start;
+    display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid color-mix(in srgb, var(--brand) 40%, transparent);
+    background: var(--brand-soft); color: var(--brand);
+    border-radius: 999px; padding: 7px 14px; font-size: 12.5px; font-weight: 500; cursor: pointer;
+  }
+
+  /* === V9 буфер === */
+  .paste-btn {
+    display: flex; align-items: center; justify-content: center; gap: 9px;
+    border: none; border-radius: 11px; padding: 11px;
+    background: var(--brand); color: var(--btnText);
+    font-size: 13.5px; font-weight: 600; cursor: pointer; font-family: inherit;
+  }
+  .paste-sub { text-align: center; font-size: 11px; color: var(--muted); cursor: pointer; }
+  .paste-sub u { color: var(--muted2); }
+
+  /* === V10 центрированный кружок === */
+  .circle-add { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px 0; }
+  .circle {
+    width: 42px; height: 42px; border-radius: 50%;
+    border: 1.5px solid color-mix(in srgb, var(--brand) 50%, transparent);
+    background: var(--brand-soft); color: var(--brand);
+    display: grid; place-items: center; font-size: 22px; cursor: pointer;
+  }
+  .circle-add .cl { font-size: 11px; color: var(--muted); }
+</style>
+</head>
+<body>
+  <h1>Rift — как добавлять сервер (10 вариантов)</h1>
+  <div class="hint">Полный главный экран в теме «Dracula × кофе»: шапка → круг-портал статуса → скорости → список → зона добавления. Сейчас внизу просто строка ввода + квадратный плюс. Скажи номер (или комбо), применю в приложении.</div>
+  <div class="grid">
+
+    <!-- V1 -->
+    <div class="frame">
+      <div class="name">1. FAB — плавающий плюс</div>
+      <div class="desc">Круглая карамельная кнопка в углу. Клик → модалка. Список не загромождён.</div>
+      <div class="app">
+        <div class="head"><div class="brand">Rift</div><div class="hr"><span class="dot"></span><span class="ic">⇅</span><span class="ic">⚙</span></div></div>
+        <div class="hero">
+          <div class="portal"><span class="ring"></span><span class="ring r2"></span><span class="core"><span class="pl">Подключено</span><span class="ps">Amsterdam</span></span></div>
+          <div class="statusline">Подключено · Amsterdam</div>
+          <div class="exitip">IP: 185.114.116.74</div>
+        </div>
+        <div class="stats"><div class="stat"><span class="a">↓</span> 2,4 МБ/с</div><div class="stat"><span class="a up">↑</span> 180 КБ/с</div></div>
+        <div class="servers">
+          <div class="shead">Серверы</div>
+          <ul class="list">
+            <li class="row sel"><div class="rm"><div class="rn">Amsterdam</div><div class="rs">vless · 1.2.3.4:443</div></div><span class="del">✕</span></li>
+            <li class="row"><div class="rm"><div class="rn">Frankfurt</div><div class="rs">vless · 5.6.7.8:2053</div></div><span class="del">✕</span></li>
+          </ul>
+        </div>
+        <button class="fab">＋</button>
+      </div>
+    </div>
+
+    <!-- V2 -->
+    <div class="frame">
+      <div class="name">2. Кнопка во всю ширину</div>
+      <div class="desc">«＋ Добавить сервер» внизу. Клик раскрывает поле или модалку. Явное действие.</div>
+      <div class="app">
+        <div class="head"><div class="brand">Rift</div><div class="hr"><span class="dot"></span><span class="ic">⇅</span><span class="ic">⚙</span></div></div>
+        <div class="hero">
+          <div class="portal"><span class="ring"></span><span class="ring r2"></span><span class="core"><span class="pl">Подключено</span><span class="ps">Amsterdam</span></span></div>
+          <div class="statusline">Подключено · Amsterdam</div>
+          <div class="exitip">IP: 185.114.116.74</div>
+        </div>
+        <div class="stats"><div class="stat"><span class="a">↓</span> 2,4 МБ/с</div><div class="stat"><span class="a up">↑</span> 180 КБ/с</div></div>
+        <div class="servers">
+          <div class="shead">Серверы</div>
+          <ul class="list">
+            <li class="row sel"><div class="rm"><div class="rn">Amsterdam</div><div class="rs">vless · 1.2.3.4:443</div></div><span class="del">✕</span></li>
+            <li class="row"><div class="rm"><div class="rn">Frankfurt</div><div class="rs">vless · 5.6.7.8:2053</div></div><span class="del">✕</span></li>
+          </ul>
+        </div>
+        <button class="btn-full"><span class="p">＋</span> Добавить сервер</button>
+      </div>
+    </div>
+
+    <!-- V3 -->
+    <div class="frame">
+      <div class="name">3. Плюс в шапке</div>
+      <div class="desc">Иконка ＋ рядом с ⇅ / ⚙. Минимум места, добавление через модалку.</div>
+      <div class="app">
+        <div class="head"><div class="brand">Rift</div><div class="hr"><span class="ic add">＋</span><span class="dot"></span><span class="ic">⇅</span><span class="ic">⚙</span></div></div>
+        <div class="hero">
+          <div class="portal"><span class="ring"></span><span class="ring r2"></span><span class="core"><span class="pl">Подключено</span><span class="ps">Amsterdam</span></span></div>
+          <div class="statusline">Подключено · Amsterdam</div>
+          <div class="exitip">IP: 185.114.116.74</div>
+        </div>
+        <div class="stats"><div class="stat"><span class="a">↓</span> 2,4 МБ/с</div><div class="stat"><span class="a up">↑</span> 180 КБ/с</div></div>
+        <div class="servers">
+          <div class="shead">Серверы</div>
+          <ul class="list">
+            <li class="row sel"><div class="rm"><div class="rn">Amsterdam</div><div class="rs">vless · 1.2.3.4:443</div></div><span class="del">✕</span></li>
+            <li class="row"><div class="rm"><div class="rn">Frankfurt</div><div class="rs">vless · 5.6.7.8:2053</div></div><span class="del">✕</span></li>
+            <li class="row"><div class="rm"><div class="rn">Helsinki</div><div class="rs">vless · 9.9.9.9:443</div></div><span class="del">✕</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- V4 -->
+    <div class="frame">
+      <div class="name">4. Раскрывающееся поле</div>
+      <div class="desc">В покое только кнопка. Клик → выезжает строка ввода (показано раскрытым).</div>
+      <div class="app">
+        <div class="head"><div class="brand">Rift</div><div class="hr"><span class="dot"></span><span class="ic">⇅</span><span class="ic">⚙</span></div></div>
+        <div class="hero">
+          <div class="portal"><span class="ring"></span><span class="ring r2"></span><span class="core"><span class="pl">Подключено</span><span class="ps">Amsterdam</span></span></div>
+          <div class="statusline">Подключено · Amsterdam</div>
+          <div class="exitip">IP: 185.114.116.74</div>
+        </div>
+        <div class="stats"><div class="stat"><span class="a">↓</span> 2,4 МБ/с</div><div class="stat"><span class="a up">↑</span> 180 КБ/с</div></div>
+        <div class="servers">
+          <div class="shead">Серверы</div>
+          <ul class="list">
+            <li class="row sel"><div class="rm"><div class="rn">Amsterdam</div><div class="rs">vless · 1.2.3.4:443</div></div><span class="del">✕</span></li>
+            <li class="row"><div class="rm"><div class="rn">Frankfurt</div><div class="rs">vless · 5.6.7.8:2053</div></div><span class="del">✕</span></li>
+          </ul>
+        </div>
+        <div class="add-row">
+          <input class="inp" placeholder="vless://… ссылка" />
+          <button class="addb-sq">＋</button>
+          <button class="x">✕</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- V5 -->
+    <div class="frame">
+      <div class="name">5. Пунктирная карточка</div>
+      <div class="desc">«＋ Добавить сервер» как карточка-плейсхолдер в конце списка. Сливается со списком.</div>
+      <div class="app">
+        <div class="head"><div class="brand">Rift</div><div class="hr"><span class="dot"></span><span class="ic">⇅</span><span class="ic">⚙</span></div></div>
+        <div class="hero">
+          <div class="portal"><span class="ring"></span><span class="ring r2"></span><span class="core"><span class="pl">Подключено</span><span class="ps">Amsterdam</span></span></div>
+          <div class="statusline">Подключено · Amsterdam</div>
+          <div class="exitip">IP: 185.114.116.74</div>
+        </div>
+        <div class="stats"><div class="stat"><span class="a">↓</span> 2,4 МБ/с</div><div class="stat"><span class="a up">↑</span> 180 КБ/с</div></div>
+        <div class="servers">
+          <div class="shead">Серверы</div>
+          <ul class="list">
+            <li class="row sel"><div class="rm"><div class="rn">Amsterdam</div><div class="rs">vless · 1.2.3.4:443</div></div><span class="del">✕</span></li>
+            <li class="row"><div class="rm"><div class="rn">Frankfurt</div><div class="rs">vless · 5.6.7.8:2053</div></div><span class="del">✕</span></li>
+          </ul>
+          <div class="add-card">＋ Добавить сервер</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- V6 -->
+    <div class="frame">
+      <div class="name">6. Модальное окно</div>
+      <div class="desc">Любой плюс открывает аккуратную модалку: поле + «Вставить» + «Добавить».</div>
+      <div class="app">
+        <div class="head"><div class="brand">Rift</div><div class="hr"><span class="dot"></span><span class="ic">⇅</span><span class="ic">⚙</span></div></div>
+        <div class="hero">
+          <div class="portal"><span class="ring"></span><span class="ring r2"></span><span class="core"><span class="pl">Подключено</span><span class="ps">Amsterdam</span></span></div>
+          <div class="statusline">Подключено · Amsterdam</div>
+          <div class="exitip">IP: 185.114.116.74</div>
+        </div>
+        <div class="stats"><div class="stat"><span class="a">↓</span> 2,4 МБ/с</div><div class="stat"><span class="a up">↑</span> 180 КБ/с</div></div>
+        <div class="servers">
+          <div class="shead">Серверы</div>
+          <ul class="list">
+            <li class="row sel"><div class="rm"><div class="rn">Amsterdam</div><div class="rs">vless · 1.2.3.4:443</div></div><span class="del">✕</span></li>
+            <li class="row"><div class="rm"><div class="rn">Frankfurt</div><div class="rs">vless · 5.6.7.8:2053</div></div><span class="del">✕</span></li>
+          </ul>
+        </div>
+        <div class="overlay">
+          <div class="modal">
+            <div class="modal-h"><span>Новый сервер</span><button class="x">✕</button></div>
+            <input class="inp" placeholder="vless://… ссылка" />
+            <div class="modal-actions">
+              <button class="btn-ghost">📋 Вставить</button>
+              <button class="btn-primary">Добавить</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- V7 -->
+    <div class="frame">
+      <div class="name">7. Перенести в Настройки</div>
+      <div class="desc">Это экран настроек (⚙). На главной — только портал+список+выбор, без зоны добавления.</div>
+      <div class="app">
+        <div class="head"><div class="brand">Настройки</div><div class="hr"><span class="ic">✕</span></div></div>
+        <div class="set-block">
+          <div class="set-title">Серверы</div>
+          <ul class="list">
+            <li class="row"><div class="rm"><div class="rn">Amsterdam</div><div class="rs">vless · 1.2.3.4:443</div></div><span class="del">✕</span></li>
+            <li class="row"><div class="rm"><div class="rn">Frankfurt</div><div class="rs">vless · 5.6.7.8:2053</div></div><span class="del">✕</span></li>
+          </ul>
+          <div class="add-row">
+            <input class="inp" placeholder="vless://… ссылка" />
+            <button class="addb-sq">＋</button>
+          </div>
+        </div>
+        <div class="set-block"><div class="set-title">DNS, FakeIP, автозапуск…</div></div>
+      </div>
+    </div>
+
+    <!-- V8 -->
+    <div class="frame">
+      <div class="name">8. Компактный чип</div>
+      <div class="desc">Маленькая обведённая таблетка «＋ Вставить ссылку», не на всю ширину. Ненавязчиво.</div>
+      <div class="app">
+        <div class="head"><div class="brand">Rift</div><div class="hr"><span class="dot"></span><span class="ic">⇅</span><span class="ic">⚙</span></div></div>
+        <div class="hero">
+          <div class="portal"><span class="ring"></span><span class="ring r2"></span><span class="core"><span class="pl">Подключено</span><span class="ps">Amsterdam</span></span></div>
+          <div class="statusline">Подключено · Amsterdam</div>
+          <div class="exitip">IP: 185.114.116.74</div>
+        </div>
+        <div class="stats"><div class="stat"><span class="a">↓</span> 2,4 МБ/с</div><div class="stat"><span class="a up">↑</span> 180 КБ/с</div></div>
+        <div class="servers">
+          <div class="shead">Серверы</div>
+          <ul class="list">
+            <li class="row sel"><div class="rm"><div class="rn">Amsterdam</div><div class="rs">vless · 1.2.3.4:443</div></div><span class="del">✕</span></li>
+            <li class="row"><div class="rm"><div class="rn">Frankfurt</div><div class="rs">vless · 5.6.7.8:2053</div></div><span class="del">✕</span></li>
+          </ul>
+          <div class="chip">＋ Вставить ссылку</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- V9 -->
+    <div class="frame">
+      <div class="name">9. Акцент на буфер обмена</div>
+      <div class="desc">Главное действие — «Вставить из буфера». Снизу — ввести вручную.</div>
+      <div class="app">
+        <div class="head"><div class="brand">Rift</div><div class="hr"><span class="dot"></span><span class="ic">⇅</span><span class="ic">⚙</span></div></div>
+        <div class="hero">
+          <div class="portal"><span class="ring"></span><span class="ring r2"></span><span class="core"><span class="pl">Подключено</span><span class="ps">Amsterdam</span></span></div>
+          <div class="statusline">Подключено · Amsterdam</div>
+          <div class="exitip">IP: 185.114.116.74</div>
+        </div>
+        <div class="stats"><div class="stat"><span class="a">↓</span> 2,4 МБ/с</div><div class="stat"><span class="a up">↑</span> 180 КБ/с</div></div>
+        <div class="servers">
+          <div class="shead">Серверы</div>
+          <ul class="list">
+            <li class="row sel"><div class="rm"><div class="rn">Amsterdam</div><div class="rs">vless · 1.2.3.4:443</div></div><span class="del">✕</span></li>
+            <li class="row"><div class="rm"><div class="rn">Frankfurt</div><div class="rs">vless · 5.6.7.8:2053</div></div><span class="del">✕</span></li>
+          </ul>
+        </div>
+        <button class="paste-btn">📋 Вставить из буфера</button>
+        <div class="paste-sub">или <u>ввести вручную</u></div>
+      </div>
+    </div>
+
+    <!-- V10 -->
+    <div class="frame">
+      <div class="name">10. Центрированный кружок</div>
+      <div class="desc">Минимализм: кружок с ＋ по центру под списком и подпись.</div>
+      <div class="app">
+        <div class="head"><div class="brand">Rift</div><div class="hr"><span class="dot"></span><span class="ic">⇅</span><span class="ic">⚙</span></div></div>
+        <div class="hero">
+          <div class="portal"><span class="ring"></span><span class="ring r2"></span><span class="core"><span class="pl">Подключено</span><span class="ps">Amsterdam</span></span></div>
+          <div class="statusline">Подключено · Amsterdam</div>
+          <div class="exitip">IP: 185.114.116.74</div>
+        </div>
+        <div class="stats"><div class="stat"><span class="a">↓</span> 2,4 МБ/с</div><div class="stat"><span class="a up">↑</span> 180 КБ/с</div></div>
+        <div class="servers">
+          <div class="shead">Серверы</div>
+          <ul class="list">
+            <li class="row sel"><div class="rm"><div class="rn">Amsterdam</div><div class="rs">vless · 1.2.3.4:443</div></div><span class="del">✕</span></li>
+            <li class="row"><div class="rm"><div class="rn">Frankfurt</div><div class="rs">vless · 5.6.7.8:2053</div></div><span class="del">✕</span></li>
+          </ul>
+          <div class="circle-add">
+            <div class="circle">＋</div>
+            <div class="cl">Добавить сервер</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>

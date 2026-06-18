@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<title>Rift — варианты дизайна (тёмные / Dracula)</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px;
+    background: #0a0a0c;
+    color: #e6e6ea;
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+  }
+  h1 { font-size: 18px; font-weight: 600; margin: 0 0 4px; }
+  .hint { font-size: 13px; color: #8a8a98; margin-bottom: 22px; }
+  .grid { display: flex; gap: 26px; flex-wrap: wrap; }
+  .frame { width: 320px; }
+  .name { font-size: 13px; font-weight: 600; color: #cfcfd8; margin-bottom: 10px; text-align: center; }
+
+  /* ----- компонент ----- */
+  .app {
+    height: 600px; width: 100%;
+    display: flex; flex-direction: column; gap: 14px;
+    padding: 18px;
+    background: var(--bg); color: var(--text);
+    border-radius: 18px; border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .head { display: flex; align-items: center; justify-content: space-between; }
+  .brand { font-size: 20px; font-weight: 700; letter-spacing: .5px; color: var(--accent); }
+  .hr { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 15px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 9px var(--accent); }
+  .hero { display: flex; flex-direction: column; align-items: center; gap: 11px; margin-top: 6px; }
+  .portal { position: relative; width: 176px; height: 176px; display: grid; place-items: center; }
+  .ring {
+    position: absolute; inset: 0; border-radius: 50%;
+    border: 1.5px solid var(--accent);
+    background: var(--accentSoft);
+    box-shadow: var(--glow);
+  }
+  .ring.dashed { inset: 13px; opacity: .4; border-style: dashed; box-shadow: none; }
+  .core {
+    position: relative; width: 128px; height: 128px; border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    background: var(--core); border: 1px solid var(--coreBorder);
+  }
+  .plabel { font-size: 15px; font-weight: 600; color: var(--text); }
+  .psub { font-size: 11px; color: var(--muted); }
+  .status { font-size: 13px; color: var(--muted2); text-align: center; }
+  .exit { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .stats { display: flex; gap: 10px; justify-content: center; }
+  .stat {
+    display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text);
+    background: var(--panel); border: 1px solid var(--border);
+    padding: 6px 12px; border-radius: 10px; min-width: 96px; justify-content: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .ar { color: var(--accent); font-weight: 700; }
+  .servers { flex: 1; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+  .shead { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+  .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .row { display: flex; align-items: center; gap: 8px; padding: 9px 11px; border-radius: 11px; background: var(--panel); border: 1px solid transparent; }
+  .row.sel { border-color: var(--accent); background: var(--accentSoft); }
+  .rm { flex: 1; min-width: 0; }
+  .rn { font-size: 14px; color: var(--text); }
+  .rs { font-size: 11px; color: var(--muted); }
+  .del { border: none; background: transparent; color: var(--muted); }
+  .add { display: flex; gap: 8px; margin-top: auto; }
+  .inp { flex: 1; background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; color: var(--text); font-size: 13px; }
+  .addb { border: none; border-radius: 10px; width: 40px; font-size: 18px; color: var(--btnText); background: var(--accent); }
+
+  /* ===== ТЕМЫ ===== */
+  .t-dracula {
+    --bg:#282a36; --panel:#343746; --panel2:#21222c; --core:#21222c; --coreBorder:rgba(189,147,249,.28);
+    --text:#f8f8f2; --muted:#6272a4; --muted2:#c4c2d6;
+    --accent:#bd93f9; --accentSoft:rgba(189,147,249,.16); --border:rgba(255,255,255,.07);
+    --glow:0 0 50px -14px var(--accent), inset 0 0 30px -16px var(--accent); --btnText:#21222c;
+  }
+  .t-dracula-dark {
+    --bg:#1a1b23; --panel:#24262f; --panel2:#141519; --core:#141519; --coreBorder:rgba(159,128,221,.24);
+    --text:#e9e9f0; --muted:#565d80; --muted2:#aaa8c0;
+    --accent:#9f80dd; --accentSoft:rgba(159,128,221,.12); --border:rgba(255,255,255,.06);
+    --glow:0 0 44px -16px var(--accent), inset 0 0 28px -18px var(--accent); --btnText:#141519;
+  }
+  .t-dracula-coffee {
+    --bg:#22232e; --panel:#2d2f3c; --panel2:#191a22; --core:#191a22; --coreBorder:rgba(214,168,106,.26);
+    --text:#ece9f0; --muted:#5c6485; --muted2:#c3bfce;
+    --accent:#d6a86a; --accentSoft:rgba(214,168,106,.14); --border:rgba(255,255,255,.07);
+    --glow:0 0 48px -14px var(--accent), inset 0 0 30px -16px var(--accent); --btnText:#191a22;
+  }
+  .t-espresso-noir {
+    --bg:#15110d; --panel:#221a14; --panel2:#120e0a; --core:#120e0a; --coreBorder:rgba(195,154,99,.24);
+    --text:#ece3d8; --muted:#7d7065; --muted2:#b6a797;
+    --accent:#c39a63; --accentSoft:rgba(195,154,99,.12); --border:rgba(255,255,255,.06);
+    --glow:0 0 46px -15px var(--accent), inset 0 0 30px -17px var(--accent); --btnText:#15110d;
+  }
+  .t-graphite-copper {
+    --bg:#17151a; --panel:#221f26; --panel2:#131116; --core:#131116; --coreBorder:rgba(192,123,66,.26);
+    --text:#e9e4dc; --muted:#6b6470; --muted2:#bdb4ac;
+    --accent:#c07b42; --accentSoft:rgba(192,123,66,.13); --border:rgba(255,255,255,.06);
+    --glow:0 0 50px -13px var(--accent), inset 0 0 32px -16px var(--accent); --btnText:#15100b;
+  }
+</style>
+</head>
+<body>
+  <h1>Rift — тёмные / мрачные варианты (стиль Dracula)</h1>
+  <div class="hint">От настоящего Dracula (фиолетовый) до «Dracula-мрак + тёплый акцент» без фиолетового. Скажи номер — применю к приложению.</div>
+  <div class="grid">
+    <div class="frame"><div class="name">1. Dracula (оригинал)</div><div class="app t-dracula"></div></div>
+    <div class="frame"><div class="name">2. Dracula потемнее</div><div class="app t-dracula-dark"></div></div>
+    <div class="frame"><div class="name">3. Dracula × кофе (без фиол.)</div><div class="app t-dracula-coffee"></div></div>
+    <div class="frame"><div class="name">4. Эспрессо нуар</div><div class="app t-espresso-noir"></div></div>
+    <div class="frame"><div class="name">5. Графит + медь</div><div class="app t-graphite-copper"></div></div>
+  </div>
+
+<script>
+  const tpl = `
+    <div class="head">
+      <div class="brand">Rift</div>
+      <div class="hr"><span class="dot"></span><span>⇅</span><span>⚙</span></div>
+    </div>
+    <div class="hero">
+      <div class="portal">
+        <span class="ring"></span>
+        <span class="ring dashed"></span>
+        <span class="core">
+          <span class="plabel">Подключено</span>
+          <span class="psub">Amsterdam</span>
+        </span>
+      </div>
+      <div class="status">Подключено · Amsterdam</div>
+      <div class="exit">IP: 185.114.116.74</div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="ar">↓</span> 2,4 МБ/с</div>
+      <div class="stat"><span class="ar">↑</span> 180 КБ/с</div>
+    </div>
+    <div class="servers">
+      <div class="shead">Серверы</div>
+      <ul class="list">
+        <li class="row sel"><div class="rm"><div class="rn">Amsterdam</div><div class="rs">vless · 1.2.3.4:443</div></div><span class="del">✕</span></li>
+        <li class="row"><div class="rm"><div class="rn">Frankfurt-WS</div><div class="rs">vless · 5.6.7.8:2053</div></div><span class="del">✕</span></li>
+      </ul>
+      <div class="add"><input class="inp" placeholder="vless://… ссылка" /><span class="addb">＋</span></div>
+    </div>`;
+  document.querySelectorAll('.app').forEach(a => a.innerHTML = tpl);
+</script>
+</body>
+</html>
