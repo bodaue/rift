@@ -4,9 +4,11 @@ import (
 	"context"
 	stdjson "encoding/json"
 	"fmt"
+	"os"
 	"path/filepath"
 	"strings"
 	"sync"
+	"time"
 
 	box "github.com/sagernet/sing-box"
 	"github.com/sagernet/sing-box/include"
@@ -70,12 +72,27 @@ func (t *SingTunnel) Start(_ context.Context, p *config.Profile, s store.Setting
 		_ = t.instance.Close()
 		t.instance = nil
 	}
+	// On reconnect the kernel frees rift0 asynchronously; wait for it to disappear,
+	// otherwise TUNSETIFF fails with "device or resource busy".
+	if mode == "tun" {
+		waitInterfaceGone(TunInterfaceName, 5*time.Second)
+	}
 	if err := instance.Start(); err != nil {
 		_ = instance.Close()
 		return fmt.Errorf("запуск sing-box: %w", err)
 	}
 	t.instance = instance
 	return nil
+}
+
+func waitInterfaceGone(name string, timeout time.Duration) {
+	deadline := time.Now().Add(timeout)
+	for time.Now().Before(deadline) {
+		if _, err := os.Stat("/sys/class/net/" + name); os.IsNotExist(err) {
+			return
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
 }
 
 func (t *SingTunnel) Stop() error {
