@@ -25,6 +25,22 @@
   let showConns = $state(false);
   let connections = $state<Conn[]>([]);
 
+  interface ConnGroup { host: string; network: string; outbound: string; count: number; upSpeed: number; downSpeed: number; }
+  const connGroups = $derived.by(() => {
+    const m = new Map<string, ConnGroup>();
+    for (const c of connections) {
+      const host = c.host || c.dest;
+      let g = m.get(host);
+      if (!g) { g = { host, network: c.network, outbound: c.outbound, count: 0, upSpeed: 0, downSpeed: 0 }; m.set(host, g); }
+      g.count++;
+      g.upSpeed += c.upSpeed || 0;
+      g.downSpeed += c.downSpeed || 0;
+      if (g.network !== c.network) g.network = "tcp+udp";
+      if (g.outbound !== c.outbound) g.outbound = "mixed";
+    }
+    return [...m.values()].sort((a, b) => (b.downSpeed + b.upSpeed) - (a.downSpeed + a.upSpeed));
+  });
+
   let autoTried = false;
   let synced = false;
 
@@ -311,22 +327,22 @@
           <span>Соединения</span>
           <button class="gear" onclick={() => (showConns = false)} aria-label="Закрыть">✕</button>
         </div>
-        {#if connections.length === 0}
+        {#if connGroups.length === 0}
           <div class="empty">Нет активных соединений</div>
         {:else}
           <ul class="conn-list">
-            {#each connections as c}
+            {#each connGroups as g}
               <li class="conn-row">
                 <div class="conn-main">
-                  <div class="conn-host">{c.host || c.dest}</div>
+                  <div class="conn-host">{g.host}</div>
                   <div class="conn-sub">
-                    <span class="badge" class:direct={c.outbound === "direct"}>{c.outbound || "—"}</span>
-                    {c.network} · {c.dest}
+                    <span class="badge" class:direct={g.outbound === "direct"}>{g.outbound || "—"}</span>
+                    {g.network}{#if g.count > 1} · ×{g.count}{/if}
                   </div>
                 </div>
                 <div class="conn-speed">
-                  <span class="s-down">↓ {fmtSpeed(c.downSpeed)}</span>
-                  <span class="s-up">↑ {fmtSpeed(c.upSpeed)}</span>
+                  <span class="s-down">↓ {fmtSpeed(g.downSpeed)}</span>
+                  <span class="s-up">↑ {fmtSpeed(g.upSpeed)}</span>
                 </div>
               </li>
             {/each}
