@@ -1,0 +1,60 @@
+version: '3'
+
+vars:
+  FE: cmd/gui/frontend
+  # build-теги и флаги линкера для sing-box (Reality=utls, gVisor-стек, linkname для Go 1.23+)
+  TAGS: with_gvisor,with_utls,with_clash_api,badlinkname,tfogo_checklinkname0
+  LDFLAGS: -checklinkname=0 -X internal/godebug.defaultGODEBUG=multipathtcp=0
+
+tasks:
+  proto:
+    desc: Сгенерировать Go-код из .proto (ConnectRPC)
+    cmds:
+      - buf generate
+
+  bindings:
+    desc: Сгенерировать TS-биндинги Wails для GUI
+    dir: cmd/gui
+    cmds:
+      - wails3 generate bindings
+
+  tidy:
+    desc: go mod tidy
+    cmds:
+      - go mod tidy
+
+  frontend:
+    desc: Собрать фронт GUI (Vite/Svelte)
+    cmds:
+      - npm install --prefix {{.FE}}
+      - npm run build --prefix {{.FE}}
+
+  daemon:
+    desc: Собрать демон riftd (sing-box + нужные build-теги)
+    cmds:
+      - go build -tags "{{.TAGS}}" -ldflags="{{.LDFLAGS}}" -o bin/riftd ./cmd/riftd
+
+  gui:
+    desc: Собрать GUI (фронт + бинарь)
+    deps: [frontend]
+    cmds:
+      - go build -o bin/rift-gui ./cmd/gui
+
+  build:
+    desc: Собрать всё (демон + GUI)
+    deps: [daemon, gui]
+
+  run:
+    desc: Запустить Rift (GUI сам поднимает демон; для TUN спросит пароль)
+    cmds:
+      - bash scripts/dev.sh
+
+  install:
+    desc: Добавить ярлык Rift в меню приложений
+    cmds:
+      - bash scripts/install-desktop.sh
+
+  icon:
+    desc: Перерендерить иконку из cmd/gui/build/appicon.svg в appicon.png
+    cmds:
+      - node scripts/render-icon.mjs

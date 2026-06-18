@@ -1,0 +1,22 @@
+# Go build artefacts
+/bin/
+/dist/
+/cmd/gui/build/bin/
+
+# Frontend (node deps + Vite output; dist пересобирается `task frontend`)
+/cmd/gui/frontend/node_modules/
+/cmd/gui/frontend/dist/
+
+# Сгенерённые размеры иконки (пересоздаются `task icon`; appicon.svg/png — в репо)
+/cmd/gui/build/icons/
+
+# Runtime / logs
+*.log
+*.db
+
+# IDE
+/.idea/
+/.vscode/
+
+# OS
+.DS_Store
