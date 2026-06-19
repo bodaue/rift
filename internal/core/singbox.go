@@ -52,6 +52,8 @@ func (t *SingTunnel) Start(_ context.Context, p *config.Profile, s store.Setting
 	if s.TunEnabled {
 		mode = "tun"
 	}
+	// drop a stale core log (may be root-owned from a prior run) so the logger can open it
+	_ = os.Remove(filepath.Join(t.dir, "core-"+mode+".log"))
 	cfg, err := buildConfig(p, mode, t.socksPort, s, t.dir)
 	if err != nil {
 		return fmt.Errorf("сборка конфига: %w", err)
