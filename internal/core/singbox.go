@@ -242,9 +242,12 @@ func buildConfig(p *config.Profile, mode string, socksPort int, s store.Settings
 	}
 	if s.SplitRU {
 		routeRules = append(routeRules, map[string]any{"rule_set": []string{"geoip-ru", "geosite-ru"}, "outbound": "direct"})
+		// Качаем через прокси: без кэша sing-box тянет rule-set синхронно при
+		// старте без таймаута, а raw.githubusercontent.com напрямую из РФ
+		// блокируется — старт зависает и статус навсегда остаётся CONNECTING.
 		route["rule_set"] = []any{
-			map[string]any{"tag": "geoip-ru", "type": "remote", "format": "binary", "url": geoipRURuleSet, "download_detour": "direct"},
-			map[string]any{"tag": "geosite-ru", "type": "remote", "format": "binary", "url": geositeRURuleSet, "download_detour": "direct"},
+			map[string]any{"tag": "geoip-ru", "type": "remote", "format": "binary", "url": geoipRURuleSet, "download_detour": "proxy"},
+			map[string]any{"tag": "geosite-ru", "type": "remote", "format": "binary", "url": geositeRURuleSet, "download_detour": "proxy"},
 		}
 	}
 	route["rules"] = routeRules
