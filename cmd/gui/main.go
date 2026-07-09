@@ -114,6 +114,7 @@ func main() {
 
 	err := app.Run()
 	stopWatch()
+	bridge.shutdownDaemon()
 	daemon.stop()
 	if err != nil {
 		log.Fatal(err)

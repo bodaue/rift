@@ -192,6 +192,14 @@ func (b *Bridge) UpdateSettings(s SettingsDTO) (SettingsDTO, error) {
 	return out, nil
 }
 
+// shutdownDaemon гасит туннель и демон через RPC — в отличие от daemon.stop(),
+// достаёт и «усыновлённый» демон, которого запустил не этот процесс.
+func (b *Bridge) shutdownDaemon() {
+	ctx, cancel := callCtx(3 * time.Second)
+	defer cancel()
+	_, _ = b.client.Shutdown(ctx, connect.NewRequest(&riftv1.ShutdownRequest{}))
+}
+
 func (b *Bridge) watch(ctx context.Context) {
 	go b.watchStatus(ctx)
 	go b.watchStats(ctx)
@@ -200,12 +208,19 @@ func (b *Bridge) watch(ctx context.Context) {
 }
 
 func (b *Bridge) watchStatus(ctx context.Context) {
+	lost := true // до первого стрима UI и так показывает "disconnected"
 	for {
 		if stream, err := b.client.WatchStatus(ctx, connect.NewRequest(&riftv1.WatchStatusRequest{})); err == nil {
 			for stream.Receive() {
+				lost = false
 				b.app.Event.Emit("status", toStatusDTO(stream.Msg()))
 			}
 			_ = stream.Close()
+		}
+		// Демон умер: без этого UI навсегда застревает в последнем статусе.
+		if !lost && !b.daemon.dialable() {
+			lost = true
+			b.app.Event.Emit("status", StatusDTO{State: "disconnected", Message: "Демон riftd недоступен"})
 		}
 		if !sleep(ctx, time.Second) {
 			return

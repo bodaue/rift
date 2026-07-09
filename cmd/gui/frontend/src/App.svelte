@@ -75,14 +75,17 @@
     refresh();
     const offStatus = Events.On("status", async (e: any) => {
       status = e.data;
-      if (!synced) {
-        try {
-          profiles = await Bridge.ListProfiles();
-          if (!selectedId && profiles.length) selectedId = profiles[0].id;
-          settings = await Bridge.GetSettings();
-          synced = true;
-        } catch (_) {}
+      if (synced) return;
+      try {
+        profiles = await Bridge.ListProfiles();
+        if (!selectedId && profiles.length) selectedId = profiles[0].id;
+        settings = await Bridge.GetSettings();
+        synced = true;
+      } catch (_) {
+        return;
       }
+      // Автоподключение — только по стартовому статусу демона; событие
+      // «disconnected» после ручного отключения запускать его не должно.
       if (settings.autostart && !autoTried && selectedId && status.state === "disconnected") {
         autoTried = true;
         toggle();
