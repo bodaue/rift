@@ -34,6 +34,11 @@ type service struct {
 	store  *store.Store
 	tunnel core.Tunnel
 
+	// opMu сериализует Connect/Disconnect/Shutdown целиком: иначе Disconnect,
+	// вклинившийся между tunnel.Start и setStatus, оставляет статус CONNECTED
+	// при остановленном туннеле.
+	opMu sync.Mutex
+
 	mu     sync.Mutex
 	status *riftv1.Status
 
@@ -114,6 +119,9 @@ func (s *service) Connect(ctx context.Context, req *connect.Request[riftv1.Conne
 		return nil, connect.NewError(connect.CodeNotFound, errors.New("профиль не найден"))
 	}
 
+	s.opMu.Lock()
+	defer s.opMu.Unlock()
+
 	s.setStatus(&riftv1.Status{State: riftv1.ConnState_CONN_STATE_CONNECTING, ActiveProfileId: p.ID})
 	if err := s.tunnel.Start(ctx, p, s.store.Settings()); err != nil {
 		st := &riftv1.Status{State: riftv1.ConnState_CONN_STATE_ERROR, ActiveProfileId: p.ID, Message: err.Error()}
@@ -130,8 +138,13 @@ func (s *service) Connect(ctx context.Context, req *connect.Request[riftv1.Conne
 }
 
 func (s *service) Disconnect(_ context.Context, _ *connect.Request[riftv1.DisconnectRequest]) (*connect.Response[riftv1.Status], error) {
-	_ = s.tunnel.Stop()
+	s.opMu.Lock()
+	defer s.opMu.Unlock()
 	st := &riftv1.Status{State: riftv1.ConnState_CONN_STATE_DISCONNECTED}
+	if err := s.tunnel.Stop(); err != nil {
+		s.log.Error("остановка туннеля", "err", err)
+		st.Message = "Отключено с ошибкой: " + err.Error()
+	}
 	s.setStatus(st)
 	return connect.NewResponse(st), nil
 }
@@ -146,7 +159,9 @@ func (s *service) GetSettings(_ context.Context, _ *connect.Request[riftv1.GetSe
 
 func (s *service) Shutdown(_ context.Context, _ *connect.Request[riftv1.ShutdownRequest]) (*connect.Response[riftv1.ShutdownResponse], error) {
 	s.log.Info("получен запрос на завершение")
+	s.opMu.Lock()
 	_ = s.tunnel.Stop()
+	s.opMu.Unlock()
 	s.quitOnce.Do(func() { close(s.quit) })
 	return connect.NewResponse(&riftv1.ShutdownResponse{}), nil
 }
@@ -406,6 +421,13 @@ func main() {
 	mux := http.NewServeMux()
 	mux.Handle(riftv1connect.NewRiftServiceHandler(svc))
 
+	// Не отбирать сокет у живого демона: иначе он остаётся работать «сиротой»
+	// с занятым rift0, а новые подключения падают на TUN и clash API.
+	if c, err := net.Dial("unix", *socket); err == nil {
+		_ = c.Close()
+		log.Error("riftd уже запущен", "socket", *socket)
+		os.Exit(1)
+	}
 	_ = os.Remove(*socket)
 	ln, err := net.Listen("unix", *socket)
 	if err != nil {
@@ -433,6 +455,9 @@ func main() {
 	}
 
 	log.Info("останавливаюсь")
+	// Освободить путь до остановки туннеля: она может затянуться, и запущенный
+	// тем временем преемник успеет создать свой сокет — удалять его нельзя.
+	_ = os.Remove(*socket)
 	_ = svc.tunnel.Stop()
 	ctx, cancel := context.WithTimeout(context.Background(), 1500*time.Millisecond)
 	defer cancel()
@@ -440,5 +465,4 @@ func main() {
 		_ = srv.Close()
 	}
 	_ = ln.Close()
-	_ = os.Remove(*socket)
 }
